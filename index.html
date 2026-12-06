@@ -781,8 +781,8 @@ function loadStore(storeKey){
 
 /* ---------- SRS deck factory (shared by Kanji Cards & Vocab Cards) ---------- */
 function createDeck(cfg){
-  const store = loadStore(cfg.storeKey);
-  const save = () => store.set(cfg.storeKey, JSON.stringify(store));
+  const state = loadStore(cfg.storeKey);
+  const save = () => store.set(cfg.storeKey, JSON.stringify(state));
   const newCount = () => {
     try { const o = JSON.parse(store.get(cfg.newDayKey) || '{}'); return o.date === todayStr() ? (o.count || 0) : 0; }
     catch(e){ return 0; }
@@ -795,7 +795,7 @@ function createDeck(cfg){
     const items = cfg.pool();
     let due = 0, fresh = 0, known = 0;
     for(const it of items){
-      const s = store[cfg.keyOf(it)];
+      const s = state[cfg.keyOf(it)];
       if(!s) fresh++;
       else if(s.due <= now) due++;
       if(s && s.s === 'review') known++;
@@ -813,15 +813,15 @@ function createDeck(cfg){
     const items = cfg.pool();
     if(ahead){
       queue = items
-        .filter(it => { const s = store[cfg.keyOf(it)]; return s && s.due > now; })
-        .sort((a,b) => store[cfg.keyOf(a)].due - store[cfg.keyOf(b)].due)
+        .filter(it => { const s = state[cfg.keyOf(it)]; return s && s.due > now; })
+        .sort((a,b) => state[cfg.keyOf(a)].due - state[cfg.keyOf(b)].due)
         .slice(0, 10);
     } else {
       const due = items
-        .filter(it => { const s = store[cfg.keyOf(it)]; return s && s.due <= now; })
-        .sort((a,b) => store[cfg.keyOf(a)].due - store[cfg.keyOf(b)].due);
+        .filter(it => { const s = state[cfg.keyOf(it)]; return s && s.due <= now; })
+        .sort((a,b) => state[cfg.keyOf(a)].due - state[cfg.keyOf(b)].due);
       const allowance = Math.max(0, 20 - newCount());
-      const fresh = items.filter(it => !store[cfg.keyOf(it)]).slice(0, allowance);
+      const fresh = items.filter(it => !state[cfg.keyOf(it)]).slice(0, allowance);
       queue = due.concat(fresh);
     }
     pos = 0; flipped = false;
@@ -839,12 +839,12 @@ function createDeck(cfg){
     }
     cfg.els.aheadrow.classList.add('hidden');
     const it = queue[pos];
-    cfg.fill(it, store[cfg.keyOf(it)]);
+    cfg.fill(it, state[cfg.keyOf(it)]);
     cfg.els.counter.textContent = 'Card ' + (pos+1) + ' / ' + queue.length + ' in this session';
     cfg.els.reviewbar.classList.toggle('hidden', !flipped);
     if(flipped){
       const now = Date.now();
-      const cur = store[cfg.keyOf(it)] || null;
+      const cur = state[cfg.keyOf(it)] || null;
       cfg.els.reviewbar.querySelectorAll('.rv-btn').forEach(b => {
         const ns = nextState(cur, b.dataset.grade, now);
         b.querySelector('.iv').textContent = fmtIvl((ns.due - now)/DAY_MS);
@@ -855,8 +855,8 @@ function createDeck(cfg){
     if(!queue.length) return;
     const it = queue[pos];
     const key = cfg.keyOf(it);
-    const wasNew = !store[key];
-    store[key] = nextState(store[key] || null, g, Date.now());
+    const wasNew = !state[key];
+    state[key] = nextState(state[key] || null, g, Date.now());
     save();
     if(cfg.onGrade) cfg.onGrade(g, it);
     if(wasNew) bumpNew();
