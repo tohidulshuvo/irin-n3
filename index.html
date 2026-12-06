@@ -92,6 +92,9 @@
   .fc-readings{font-size:1.12rem;line-height:1.7;margin-bottom:6px}
   .fc-readings .lab{color:var(--rose);font-weight:800;font-size:.85rem;margin-right:6px}
   .fc-meanings{font-size:1.25rem;font-weight:700;color:var(--green);line-height:1.45;margin:8px 0}
+  .fc-examples{margin-top:10px;font-size:.98rem;line-height:1.65;color:var(--ink,#333)}
+  .fc-examples .ex-lab{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--rose,#b3546e);margin-bottom:2px}
+  .fc-examples .ex-word{font-weight:700}
   .fc-strokes{font-size:.88rem;color:var(--muted)}
   .fc-state{font-size:.85rem;font-weight:700;margin-top:10px;padding:4px 12px;border-radius:999px;background:var(--cream2);color:var(--muted)}
   .fc-example{background:var(--cream);border-radius:10px;padding:10px 12px;margin-top:10px;width:100%;text-align:left}
@@ -333,6 +336,7 @@
           <div class="fc-readings" id="k-fc-on"></div>
           <div class="fc-readings" id="k-fc-kun"></div>
           <div class="fc-meanings" id="k-fc-meanings"></div>
+          <div class="fc-examples" id="k-fc-examples"></div>
           <div class="fc-strokes" id="k-fc-strokes"></div>
           <div class="fc-state" id="k-fc-state"></div>
         </div>
@@ -907,6 +911,7 @@ const kanjiDeck = createDeck({
     $('k-fc-on').innerHTML = '<span class="lab">ON</span>' + (k.on.length ? k.on.join('、 ') : '—');
     $('k-fc-kun').innerHTML = '<span class="lab">KUN</span>' + (k.kun.length ? k.kun.join('、 ') : '—');
     $('k-fc-meanings').textContent = k.meanings.join(', ');
+    $('k-fc-examples').innerHTML = kanjiExamples(k);
     $('k-fc-strokes').textContent = 'Strokes: ' + k.strokes + '  ·  ' + k.level;
     $('k-fc-state').textContent = !st ? '✨ New card' : st.s === 'learn' ? '📖 Learning step' : '🗓 Review · interval ' + fmtIvl(st.ivl);
   },
@@ -915,10 +920,82 @@ const kanjiDeck = createDeck({
     $('k-fc-level').textContent = '';
     $('k-fc-on').textContent = ''; $('k-fc-kun').textContent = '';
     $('k-fc-meanings').textContent = 'All caught up!';
+    $('k-fc-examples').innerHTML = '';
     $('k-fc-strokes').textContent = 'Come back tomorrow for more reviews.';
     $('k-fc-state').textContent = '✓ Done for now';
   }
 });
+
+
+
+/* Hand-picked example words for kanji the vocab deck doesn't cover. */
+const KANJI_EXAMPLES_FALLBACK = {
+'犬':[['犬','いぬ','dog'],['子犬','こいぬ','puppy']],
+'冬':[['冬','ふゆ','winter'],['冬休み','ふゆやすみ','winter holiday']],
+'早':[['早い','はやい','early'],['早朝','そうちょう','early morning']],
+'町':[['町','まち','town'],['下町','したまち','downtown']],
+'走':[['走る','はしる','to run'],['競走','きょうそう','race']],
+'私':[['私','わたし','I; me'],['私立','しりつ','private (school)']],
+'妹':[['妹','いもうと','younger sister'],['姉妹','しまい','sisters']],
+'姉':[['姉','あね','older sister'],['姉妹','しまい','sisters']],
+'英':[['英語','えいご','English language'],['英雄','えいゆう','hero']],
+'映':[['映画','えいが','movie'],['映る','うつる','to be reflected']],
+'春':[['春','はる','spring'],['青春','せいしゅん','youth']],
+'秋':[['秋','あき','autumn'],['秋分','しゅうぶん','autumn equinox']],
+'夏':[['夏','なつ','summer'],['夏休み','なつやすみ','summer holiday']],
+'紙':[['紙','かみ','paper'],['手紙','てがみ','letter']],
+'病':[['病気','びょうき','illness'],['病院','びょういん','hospital']],
+'勉':[['勉強','べんきょう','study'],['勤勉','きんべん','diligent']],
+'魚':[['魚','さかな','fish'],['金魚','きんぎょ','goldfish']],
+'族':[['家族','かぞく','family'],['民族','みんぞく','a people; ethnic group']],
+'朝':[['朝','あさ','morning'],['朝ご飯','あさごはん','breakfast']],
+'買':[['買う','かう','to buy'],['買い物','かいもの','shopping']],
+'飲':[['飲む','のむ','to drink'],['飲み物','のみもの','a drink']],
+'漢':[['漢字','かんじ','kanji'],['漢方','かんぽう','Chinese herbal medicine']],
+'駅':[['駅','えき','station'],['駅員','えきいん','station staff']],
+'耳':[['耳','みみ','ear'],['耳打ち','みみうち','whispering in the ear']],
+'忙':[['忙しい','いそがしい','busy'],['多忙','たぼう','very busy']],
+'声':[['声','こえ','voice'],['大声','おおごえ','loud voice']],
+'良':[['良い','よい','good'],['仲良し','なかよし','close friends']],
+'吹':[['吹く','ふく','to blow'],['吹雪','ふぶき','snowstorm']],
+'官':[['警官','けいかん','police officer'],['長官','ちょうかん','chief; secretary']],
+'若':[['若い','わかい','young'],['若者','わかもの','young person']],
+'杯':[['一杯','いっぱい','one cup; full'],['乾杯','かんぱい','cheers (toast)']],
+'洗':[['洗う','あらう','to wash'],['洗濯','せんたく','laundry']],
+'庭':[['庭','にわ','garden'],['家庭','かてい','home; family']],
+'徒':[['生徒','せいと','pupil; student'],['徒歩','とほ','on foot']],
+'浮':[['浮く','うく','to float'],['浮かべる','うかべる','to float (something)']],
+'雪':[['雪','ゆき','snow'],['大雪','おおゆき','heavy snow']],
+'猫':[['猫','ねこ','cat'],['子猫','こねこ','kitten']],
+'側':[['側','そば','near; beside'],['左側','ひだりがわ','left side']],
+'窓':[['窓','まど','window'],['窓口','まどぐち','counter; ticket window']],
+'寒':[['寒い','さむい','cold'],['寒波','かんぱ','cold wave']],
+'晴':[['晴れる','はれる','to clear up'],['晴れ','はれ','clear weather']],
+'晩':[['晩','ばん','evening'],['今晩','こんばん','tonight']],
+'渡':[['渡る','わたる','to cross over'],['渡す','わたす','to hand over']],
+'幾':[['幾ら','いくら','how much'],['幾つ','いくつ','how many']],
+'散':[['散歩','さんぽ','a walk; stroll'],['散る','ちる','to fall; to scatter']],
+'靴':[['靴','くつ','shoes'],['靴下','くつした','socks']],
+'歳':[['一歳','いっさい','1 year old'],['何歳','なんさい','how old']],
+'緒':[['一緒','いっしょ','together'],['内緒','ないしょ','a secret']],
+'箱':[['箱','はこ','box'],['ゴミ箱','ごみばこ','rubbish bin']],
+'薬':[['薬','くすり','medicine'],['薬局','やっきょく','pharmacy']]
+};
+
+/* Real words from the vocab deck that use a kanji — shown on the card back. */
+function kanjiExamples(k){
+  const lvlRank = l => l === 'N4' ? 0 : 1;
+  const hits = VOCAB.filter(v => v.word.includes(k.kanji));
+  hits.sort((a, b) =>
+    (a.word.startsWith(k.kanji) ? 0 : 1) - (b.word.startsWith(k.kanji) ? 0 : 1) ||
+    lvlRank(a.level) - lvlRank(b.level) ||
+    a.word.length - b.word.length);
+  let top = hits.slice(0, 3).map(v => [v.word, v.reading, v.meanings[0]]);
+  if(!top.length) top = KANJI_EXAMPLES_FALLBACK[k.kanji] || [];
+  if(!top.length) return '';
+  return '<span class="ex-lab">WORDS WITH ' + k.kanji + '</span>' + top.map(w =>
+    '<div><span class="ex-word">' + w[0] + '</span>（' + w[1] + '）— ' + w[2] + '</div>').join('');
+}
 
 /* ---------- Vocab deck ---------- */
 const vocabDeck = createDeck({
