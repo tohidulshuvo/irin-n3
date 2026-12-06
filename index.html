@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Airin's N3 Study — JLPT Kanji, Vocab &amp; Grammar</title>
+<style>
+  :root{
+    --cream:#fdf7ec;
+    --cream2:#f7ecd9;
+    --ink:#2e2a25;
+    --green:#14532d;
+    --green2:#1e6b3f;
+    --green-soft:#e3efe4;
+    --rose:#c05a74;
+    --rose2:#d77a8f;
+    --rose-soft:#f9e6ea;
+    --card:#fffdf8;
+    --line:#e7dcc6;
+    --muted:#7a7264;
+    --good:#1e7d43;
+    --bad:#c23b4e;
+    --hard:#b97a1e;
+    --easy:#2f6fb2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    background:linear-gradient(135deg,var(--green) 0%,var(--green2) 70%);
+    color:#fff;
+    padding:22px 18px 16px;
+    text-align:center;
+    border-bottom:4px solid var(--rose2);
+  }
+  header h1{margin:0;font-size:1.55rem;letter-spacing:.02em}
+  header p{margin:5px 0 0;font-size:.88rem;opacity:.88}
+  main{max-width:640px;margin:0 auto;padding:14px 14px 30px}
+  /* Tabs */
+  .tabs{display:flex;gap:6px;margin:4px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:2px solid var(--green);background:#fff;color:var(--green);
+    padding:10px 14px;border-radius:999px;font-size:.86rem;font-weight:700;cursor:pointer;
+    transition:all .15s;white-space:nowrap;
+  }
+  .tab.active{background:var(--green);color:#fff}
+  section{display:none}
+  section.active{display:block}
+  /* Level selector */
+  .levelrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .levelrow .lbl{font-size:.85rem;font-weight:700;color:var(--muted)}
+  .seg{display:inline-flex;background:var(--cream2);border:1.5px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{
+    border:none;background:transparent;padding:7px 16px;border-radius:999px;font-size:.88rem;
+    font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .seg button.active{background:var(--rose);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  /* Progress */
+  .progresswrap{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .progresstext{font-size:.92rem;font-weight:700;color:var(--green);margin-bottom:8px}
+  .bar{height:12px;background:var(--cream2);border-radius:999px;overflow:hidden}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--rose2));width:0%;transition:width .3s}
+  /* Flashcard */
+  .flashcard{
+    perspective:1200px;height:320px;margin:6px 0 14px;cursor:pointer;user-select:none;
+  }
+  .fc-inner{
+    position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;
+  }
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+  .fc-face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:2px solid var(--line);border-radius:20px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;box-shadow:0 4px 14px rgba(90,70,30,.08);text-align:center;overflow:auto;
+  }
+  .fc-back{transform:rotateY(180deg);justify-content:flex-start;padding-top:26px}
+  .fc-kanji{font-size:7.2rem;line-height:1.1;font-weight:600;color:var(--green)}
+  .fc-word{font-size:2.9rem;line-height:1.25;font-weight:700;color:var(--green);padding:0 8px;overflow-wrap:break-word;max-width:100%}
+  .fc-badge{
+    position:absolute;top:14px;left:14px;background:var(--rose-soft);color:var(--rose);
+    font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.05em;
+  }
+  .fc-hint{position:absolute;bottom:14px;font-size:.8rem;color:var(--muted)}
+  .fc-readings{font-size:1.12rem;line-height:1.7;margin-bottom:6px}
+  .fc-readings .lab{color:var(--rose);font-weight:800;font-size:.85rem;margin-right:6px}
+  .fc-meanings{font-size:1.25rem;font-weight:700;color:var(--green);line-height:1.45;margin:8px 0}
+  .fc-strokes{font-size:.88rem;color:var(--muted)}
+  .fc-state{font-size:.85rem;font-weight:700;margin-top:10px;padding:4px 12px;border-radius:999px;background:var(--cream2);color:var(--muted)}
+  .fc-example{background:var(--cream);border-radius:10px;padding:10px 12px;margin-top:10px;width:100%;text-align:left}
+  .fc-example .ja{font-size:1.02rem;font-weight:600;line-height:1.55}
+  .fc-example .en{font-size:.9rem;color:var(--muted);margin-top:3px;line-height:1.45}
+  /* SRS review bar */
+  .reviewbar{display:flex;gap:6px;margin-bottom:10px}
+  .rv-btn{
+    flex:1;border-radius:12px;padding:9px 2px;border:1.5px solid var(--line);background:#fff;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;transition:all .12s;
+  }
+  .rv-btn:active{transform:scale(.96)}
+  .rv-btn .g{font-weight:800;font-size:.95rem}
+  .rv-btn .iv{font-size:.75rem;color:var(--muted);font-weight:700}
+  .rv-btn.again .g{color:var(--bad)}
+  .rv-btn.hard .g{color:var(--hard)}
+  .rv-btn.good .g{color:var(--good)}
+  .rv-btn.easy .g{color:var(--easy)}
+  /* Buttons */
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .btn{
+    flex:1;border:none;border-radius:12px;padding:13px 8px;font-size:.95rem;font-weight:700;cursor:pointer;
+    background:#fff;border:1.5px solid var(--line);color:var(--ink);transition:all .12s;min-width:100px;font-family:inherit;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn.rose{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .counter{text-align:center;font-size:.9rem;color:var(--muted);margin:2px 0 10px;font-weight:600}
+  /* Quiz */
+  .quizcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:0 4px 14px rgba(90,70,30,.07)}
+  .quiz-kanji{text-align:center;font-size:5.2rem;font-weight:600;color:var(--green);line-height:1.15;margin:4px 0 4px}
+  .quiz-word{text-align:center;font-size:2.7rem;font-weight:700;color:var(--green);line-height:1.25;margin:6px 0 4px;overflow-wrap:break-word}
+  .quiz-sentence{font-size:1.28rem;line-height:1.8;text-align:center;margin:8px 0 4px}
+  .quiz-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    border:2px solid var(--line);background:var(--cream);border-radius:12px;padding:13px 14px;
+    font-size:1.02rem;font-weight:600;cursor:pointer;text-align:left;color:var(--ink);transition:all .12s;width:100%;font-family:inherit;
+  }
+  .opt:hover:not(:disabled){border-color:var(--rose2)}
+  .opt:disabled{cursor:default;opacity:.92}
+  .opt.correct{background:var(--green-soft);border-color:var(--good);color:var(--good)}
+  .opt.wrong{background:#fbe7ea;border-color:var(--bad);color:var(--bad)}
+  .scorebar{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;color:var(--green);margin-bottom:12px}
+  .feedback{min-height:26px;text-align:center;font-weight:700;margin:12px 0 4px;font-size:1rem}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .finalscore{text-align:center;padding:16px 0 6px}
+  .finalscore .big{font-size:2rem;font-weight:800;color:var(--green)}
+  /* Grammar list */
+  .g-item{background:#fff;border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .g-head{
+    width:100%;background:none;border:none;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;font-size:1.08rem;font-weight:700;color:var(--green);text-align:left;font-family:inherit;
+  }
+  .g-head .arrow{color:var(--rose);font-size:1rem;transition:transform .2s}
+  .g-item.open .g-head .arrow{transform:rotate(180deg)}
+  .g-body{display:none;padding:0 16px 16px;border-top:1px dashed var(--line)}
+  .g-item.open .g-body{display:block}
+  .g-meaning{font-weight:700;color:var(--rose);margin:12px 0 6px;font-size:1rem}
+  .g-formation{font-size:.9rem;color:var(--muted);margin-bottom:12px;line-height:1.55}
+  .g-formation b{color:var(--ink)}
+  .g-ex{background:var(--cream);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .g-ex .jp{font-size:1.08rem;font-weight:600;line-height:1.6}
+  .g-ex .romaji{font-size:.82rem;color:var(--muted)}
+  .g-ex .en{font-size:.94rem;margin-top:2px}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:6px 16px 26px;line-height:1.6}
+  .hidden{display:none!important}
+  /* Grammar cards */
+  .fc-point{font-size:2.1rem;line-height:1.3;font-weight:800;color:var(--green);padding:0 8px;overflow-wrap:break-word;max-width:100%}
+  .fc-blank{font-size:1.12rem;line-height:1.75;margin-top:16px;padding:0 10px;color:var(--ink)}
+  .fc-formation{font-size:.92rem;color:var(--muted);line-height:1.55;margin-top:6px}
+  /* Type-in quiz */
+  .typein-input{
+    width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 14px;font-size:1.15rem;
+    font-family:inherit;background:var(--cream);color:var(--ink);margin-bottom:10px;text-align:center;
+  }
+  .typein-input:focus{outline:none;border-color:var(--rose2)}
+  .typein-input.right{border-color:var(--good);background:var(--green-soft)}
+  .typein-input.wrongin{border-color:var(--bad);background:#fbe7ea}
+  /* Reading */
+  ruby rt{font-size:.52em;color:var(--rose);font-weight:600}
+  .r-head{color:var(--green);font-size:1.12rem;margin:20px 0 10px}
+  .reading-sentence{font-size:1.3rem;line-height:2.1;text-align:center;margin:10px 0 6px}
+  .p-item{
+    width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px;
+    padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+    font-size:1.02rem;font-weight:700;color:var(--green);text-align:left;font-family:inherit;
+  }
+  .p-item .sub{font-size:.8rem;color:var(--muted);font-weight:600}
+  .passage-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:0 4px 14px rgba(90,70,30,.07)}
+  .passage-title{font-size:1.2rem;font-weight:800;color:var(--green);margin:0 0 12px;text-align:center}
+  .passage-text{font-size:1.16rem;line-height:2.15;margin-bottom:16px}
+  .passage-q{margin:16px 0 6px;font-weight:700;font-size:1rem}
+  .passage-trans{background:var(--cream);border-radius:10px;padding:12px 14px;line-height:1.6;font-size:.97rem;margin-top:12px}
+  /* Login */
+  #login-screen{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:linear-gradient(135deg,var(--green) 0%,var(--green2) 70%);
+  }
+  .login-card{
+    background:var(--card);border-radius:22px;padding:30px 24px;max-width:370px;width:100%;
+    text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.28);border-bottom:5px solid var(--rose2);
+  }
+  .login-card .login-emoji{font-size:2.6rem}
+  .login-card h2{margin:6px 0 4px;color:var(--green);font-size:1.45rem}
+  .login-sub{color:var(--muted);font-size:.92rem;line-height:1.55;margin:0 0 16px}
+  .login-input{
+    width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 14px;font-size:1.05rem;
+    font-family:inherit;background:var(--cream);color:var(--ink);margin-bottom:10px;
+  }
+  .login-input:focus{outline:none;border-color:var(--rose2)}
+  .login-error{min-height:22px;color:var(--bad);font-weight:700;font-size:.9rem;margin:2px 0 8px}
+  .login-success{min-height:22px;color:#1d7a4f;font-weight:700;font-size:.9rem;margin:2px 0 8px}
+  .login-link{background:none;border:none;color:var(--accent,#b3546e);font-weight:700;cursor:pointer;font-size:.95rem;padding:6px}
+  .login-link:hover{text-decoration:underline}
+  .login-note{color:var(--muted);font-size:.78rem;margin:10px 0 0;line-height:1.5}
+  /* User bar in header */
+  #userbar{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  #user-greet{font-weight:700;font-size:.95rem}
+  #btn-logout{
+    background:#fff;color:var(--green);border:none;border-radius:999px;padding:6px 14px;
+    font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;
+  }
+  /* Growth */
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--cream);border:1.5px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .stat-num{font-size:1.6rem;font-weight:800;color:var(--green)}
+  .stat-lab{font-size:.8rem;color:var(--muted);font-weight:700;margin-top:2px}
+  .deckrow{margin-bottom:12px}
+  .deckrow:last-child{margin-bottom:2px}
+  .deckrow-head{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;margin-bottom:5px}
+  .deckrow-head span:last-child{color:var(--muted)}
+  .chart{display:flex;gap:4px;height:132px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+  .chart .cnum{font-size:.68rem;font-weight:800;color:var(--green);min-height:14px}
+  .chart .fillwrap{height:82px;display:flex;align-items:flex-end;width:100%;justify-content:center}
+  .chart .fill{width:72%;background:linear-gradient(180deg,var(--rose2),var(--green2));border-radius:6px 6px 0 0;min-height:3px}
+  .chart .clab{font-size:.64rem;color:var(--muted);font-weight:700;margin-top:4px}
+  .due-line{font-size:1rem;font-weight:700;color:var(--green);line-height:1.7}
+  /* Feedback panel (home screen) */
+  .feedback-panel{
+    background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(90,70,30,.06);
+  }
+  .fb-title{font-size:1.08rem;font-weight:800;color:var(--green);margin-bottom:10px}
+  .fb-cols{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:560px){ .fb-cols{grid-template-columns:1fr 1fr} }
+  .fb-head{font-weight:800;font-size:.92rem;margin-bottom:5px}
+  .fb-head.good{color:var(--good)}
+  .fb-head.work{color:var(--hard)}
+  .fb-list{margin:0;padding-left:18px}
+  .fb-list li{font-size:.9rem;line-height:1.55;margin-bottom:4px}
+  .fb-list li:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<div id="login-screen" class="hidden">
+  <div class="login-card">
+    <div class="login-emoji">🌸</div>
+    <h2>Airin's N3 Study</h2>
+    <p class="login-sub">Your own decks, your own pace.<br>Create an account or sign in to keep your repetitions and growth safe on this device.</p>
+    <input type="email" class="login-input" id="login-user" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false">
+    <input type="password" class="login-input" id="login-pass" placeholder="Password" autocomplete="current-password">
+    <div class="login-success" id="login-success"></div>
+    <div class="login-error" id="login-error"></div>
+    <div class="btnrow"><button class="btn primary" id="btn-signin">Sign in</button></div>
+    <p class="login-sub">New here?<br><button class="login-link" id="link-to-signup">Create a new account →</button></p>
+    <p class="login-note">Accounts live only on this device — your progress is stored in this browser.</p>
+  </div>
+</div>
+<div id="signup-screen" class="hidden">
+  <div class="login-card">
+    <div class="login-emoji">🌸</div>
+    <h2>Create your account</h2>
+    <p class="login-sub">Make your own ID with your email and a password.<br>After creating it, you'll go back to the sign-in page to log in.</p>
+    <input type="email" class="login-input" id="signup-user" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false">
+    <input type="password" class="login-input" id="signup-pass" placeholder="Choose a password" autocomplete="new-password">
+    <input type="password" class="login-input" id="signup-pass2" placeholder="Type the password again" autocomplete="new-password">
+    <div class="login-error" id="signup-error"></div>
+    <div class="btnrow"><button class="btn primary" id="btn-create">Create account</button></div>
+    <p class="login-sub">Already have an account?<br><button class="login-link" id="link-to-login">← Back to sign in</button></p>
+  </div>
+</div>
+<header>
+  <h1>🌸 Airin's N3 Study</h1>
+  <p>JLPT N4 + N3 Kanji &amp; Vocab · N3 Grammar — little by little, every day</p>
+  <div id="userbar" class="hidden">
+    <span id="user-greet"></span>
+    <button id="btn-logout">Log out</button>
+  </div>
+</header>
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-tab="cards">Kanji Cards</button>
+    <button class="tab" data-tab="kanji-quiz">Kanji Quiz</button>
+    <button class="tab" data-tab="vocab-cards">Vocab Cards</button>
+    <button class="tab" data-tab="vocab-quiz">Vocab Quiz</button>
+    <button class="tab" data-tab="grammar">Grammar</button>
+    <button class="tab" data-tab="grammar-cards">Grammar Cards</button>
+    <button class="tab" data-tab="grammar-quiz">Grammar Quiz</button>
+    <button class="tab" data-tab="reading">Reading</button>
+  </nav>
+
+  <!-- ============ KANJI CARDS (SRS) ============ -->
+  <section id="sec-cards" class="active">
+    <div class="feedback-panel" id="feedback-panel">
+      <div class="fb-title">🌱 Your feedback</div>
+      <div class="fb-cols">
+        <div class="fb-col">
+          <div class="fb-head good">💪 You're good at</div>
+          <ul class="fb-list" id="fb-good"></ul>
+        </div>
+        <div class="fb-col">
+          <div class="fb-head work">🎯 Needs work</div>
+          <ul class="fb-list" id="fb-work"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="levelrow">
+      <span class="lbl">Level:</span>
+      <div class="seg" id="seg-cards">
+        <button data-level="N4">N4</button>
+        <button data-level="N3">N3</button>
+        <button data-level="both">Both</button>
+      </div>
+    </div>
+    <div class="progresswrap">
+      <div class="progresstext" id="k-progress-text">Due: 0 · New: 0 · Known total: 0 / 0</div>
+      <div class="bar"><div id="k-progress-bar"></div></div>
+    </div>
+    <div class="flashcard" id="k-flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <span class="fc-badge" id="k-fc-level"></span>
+          <div class="fc-kanji" id="k-fc-main">?</div>
+          <div class="fc-hint">Tap to flip</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-readings" id="k-fc-on"></div>
+          <div class="fc-readings" id="k-fc-kun"></div>
+          <div class="fc-meanings" id="k-fc-meanings"></div>
+          <div class="fc-strokes" id="k-fc-strokes"></div>
+          <div class="fc-state" id="k-fc-state"></div>
+        </div>
+      </div>
+    </div>
+    <div class="counter" id="k-fc-counter"></div>
+    <div class="reviewbar hidden" id="k-reviewbar">
+      <button class="rv-btn again" data-grade="again"><span class="g">Again</span><span class="iv"></span></button>
+      <button class="rv-btn hard" data-grade="hard"><span class="g">Hard</span><span class="iv"></span></button>
+      <button class="rv-btn good" data-grade="good"><span class="g">Good</span><span class="iv"></span></button>
+      <button class="rv-btn easy" data-grade="easy"><span class="g">Easy</span><span class="iv"></span></button>
+    </div>
+    <div class="btnrow hidden" id="k-aheadrow"><button class="btn rose" id="k-btn-ahead">⏩ Study ahead anyway</button></div>
+    <div class="btnrow">
+      <button class="btn" id="k-btn-prev">← Previous</button>
+      <button class="btn" id="k-btn-shuffle">🔀 Shuffle</button>
+      <button class="btn" id="k-btn-next">Next →</button>
+    </div>
+  </section>
+
+  <!-- ============ KANJI QUIZ ============ -->
+  <section id="sec-kanji-quiz">
+    <div class="levelrow">
+      <span class="lbl">Level:</span>
+      <div class="seg" id="seg-kquiz">
+        <button data-level="N4">N4</button>
+        <button data-level="N3">N3</button>
+        <button data-level="both">Both</button>
+      </div>
+    </div>
+    <div class="levelrow">
+      <span class="lbl">Mode:</span>
+      <div class="seg" id="seg-mode">
+        <button data-mode="meaning">Kanji → Meaning</button>
+        <button data-mode="onyomi">Kanji → On'yomi</button>
+      </div>
+    </div>
+    <div class="quizcard">
+      <div class="scorebar"><span id="kq-progress">Question 0 / 10</span><span id="kq-score">Score: 0</span></div>
+      <div id="kq-body">
+        <div class="quiz-kanji" id="kq-kanji">?</div>
+        <div class="quiz-sub" id="kq-prompt"></div>
+        <div class="opts" id="kq-opts"></div>
+        <div class="feedback" id="kq-feedback"></div>
+        <div class="btnrow hidden" id="kq-nextrow"><button class="btn primary" id="kq-next">Next →</button></div>
+      </div>
+      <div id="kq-final" class="finalscore hidden">
+        <div class="big" id="kq-final-text"></div>
+        <p id="kq-final-sub"></p>
+        <div class="btnrow"><button class="btn rose" id="kq-restart">↻ Play again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VOCAB CARDS (SRS) ============ -->
+  <section id="sec-vocab-cards">
+    <div class="levelrow">
+      <span class="lbl">Level:</span>
+      <div class="seg" id="seg-vcards">
+        <button data-level="N4">N4</button>
+        <button data-level="N3">N3</button>
+        <button data-level="both">Both</button>
+      </div>
+    </div>
+    <div class="progresswrap">
+      <div class="progresstext" id="v-progress-text">Due: 0 · New: 0 · Known total: 0 / 0</div>
+      <div class="bar"><div id="v-progress-bar"></div></div>
+    </div>
+    <div class="flashcard" id="v-flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <span class="fc-badge" id="v-fc-level"></span>
+          <div class="fc-word" id="v-fc-main">?</div>
+          <div class="fc-hint">Tap to flip</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-readings" id="v-fc-reading"></div>
+          <div class="fc-readings" id="v-fc-romaji"></div>
+          <div class="fc-meanings" id="v-fc-meanings"></div>
+          <div class="fc-example hidden" id="v-fc-example">
+            <div class="ja" id="v-fc-ex-ja"></div>
+            <div class="en" id="v-fc-ex-en"></div>
+          </div>
+          <div class="fc-state" id="v-fc-state"></div>
+        </div>
+      </div>
+    </div>
+    <div class="counter" id="v-fc-counter"></div>
+    <div class="reviewbar hidden" id="v-reviewbar">
+      <button class="rv-btn again" data-grade="again"><span class="g">Again</span><span class="iv"></span></button>
+      <button class="rv-btn hard" data-grade="hard"><span class="g">Hard</span><span class="iv"></span></button>
+      <button class="rv-btn good" data-grade="good"><span class="g">Good</span><span class="iv"></span></button>
+      <button class="rv-btn easy" data-grade="easy"><span class="g">Easy</span><span class="iv"></span></button>
+    </div>
+    <div class="btnrow hidden" id="v-aheadrow"><button class="btn rose" id="v-btn-ahead">⏩ Study ahead anyway</button></div>
+    <div class="btnrow">
+      <button class="btn" id="v-btn-prev">← Previous</button>
+      <button class="btn" id="v-btn-shuffle">🔀 Shuffle</button>
+      <button class="btn" id="v-btn-next">Next →</button>
+    </div>
+  </section>
+
+  <!-- ============ VOCAB QUIZ ============ -->
+  <section id="sec-vocab-quiz">
+    <div class="levelrow">
+      <span class="lbl">Level:</span>
+      <div class="seg" id="seg-vquiz">
+        <button data-level="N4">N4</button>
+        <button data-level="N3">N3</button>
+        <button data-level="both">Both</button>
+      </div>
+    </div>
+    <div class="quizcard">
+      <div class="scorebar"><span id="vq-progress">Question 0 / 10</span><span id="vq-score">Score: 0</span></div>
+      <div id="vq-body">
+        <div class="quiz-word" id="vq-word">?</div>
+        <div class="quiz-sub" id="vq-prompt">What does this word mean?</div>
+        <div class="opts" id="vq-opts"></div>
+        <div class="feedback" id="vq-feedback"></div>
+        <div class="btnrow hidden" id="vq-nextrow"><button class="btn primary" id="vq-next">Next →</button></div>
+      </div>
+      <div id="vq-final" class="finalscore hidden">
+        <div class="big" id="vq-final-text"></div>
+        <p id="vq-final-sub"></p>
+        <div class="btnrow"><button class="btn rose" id="vq-restart">↻ Play again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GRAMMAR ============ -->
+  <section id="sec-grammar">
+    <div id="grammar-list"></div>
+  </section>
+
+  <!-- ============ GRAMMAR CARDS (SRS) ============ -->
+  <section id="sec-grammar-cards">
+    <div class="progresswrap">
+      <div class="progresstext" id="gc-progress-text">Due: 0 · New: 0 · Known total: 0 / 0</div>
+      <div class="bar"><div id="gc-progress-bar"></div></div>
+    </div>
+    <div class="flashcard" id="gc-flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <span class="fc-badge">N3</span>
+          <div class="fc-point" id="gc-fc-point">?</div>
+          <div class="fc-blank" id="gc-fc-sentence"></div>
+          <div class="fc-hint">Tap to flip</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-meanings" id="gc-fc-meaning"></div>
+          <div class="fc-formation" id="gc-fc-formation"></div>
+          <div class="fc-example">
+            <div class="ja" id="gc-fc-ex-ja"></div>
+            <div class="en" id="gc-fc-ex-en"></div>
+          </div>
+          <div class="fc-state" id="gc-fc-state"></div>
+        </div>
+      </div>
+    </div>
+    <div class="counter" id="gc-fc-counter"></div>
+    <div class="reviewbar hidden" id="gc-reviewbar">
+      <button class="rv-btn again" data-grade="again"><span class="g">Again</span><span class="iv"></span></button>
+      <button class="rv-btn hard" data-grade="hard"><span class="g">Hard</span><span class="iv"></span></button>
+      <button class="rv-btn good" data-grade="good"><span class="g">Good</span><span class="iv"></span></button>
+      <button class="rv-btn easy" data-grade="easy"><span class="g">Easy</span><span class="iv"></span></button>
+    </div>
+    <div class="btnrow hidden" id="gc-aheadrow"><button class="btn rose" id="gc-btn-ahead">⏩ Study ahead anyway</button></div>
+    <div class="btnrow">
+      <button class="btn" id="gc-btn-prev">← Previous</button>
+      <button class="btn" id="gc-btn-shuffle">🔀 Shuffle</button>
+      <button class="btn" id="gc-btn-next">Next →</button>
+    </div>
+  </section>
+
+  <!-- ============ GRAMMAR QUIZ ============ -->
+  <section id="sec-grammar-quiz">
+    <div class="levelrow">
+      <span class="lbl">Mode:</span>
+      <div class="seg" id="seg-gqmode">
+        <button data-gqmode="mc">Multiple choice</button>
+        <button data-gqmode="type">Type in</button>
+      </div>
+    </div>
+    <div class="quizcard">
+      <div class="scorebar"><span id="gq-progress">Question 0 / 10</span><span id="gq-score">Score: 0</span></div>
+      <div id="gq-body">
+        <div class="quiz-sentence" id="gq-sentence"></div>
+        <div class="quiz-sub" id="gq-en"></div>
+        <div class="opts" id="gq-opts"></div>
+        <div id="gq-typein" class="hidden">
+          <input type="text" class="typein-input" id="gq-input" placeholder="Type the missing grammar…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="btnrow"><button class="btn primary" id="gq-check">Check</button></div>
+        </div>
+        <div class="feedback" id="gq-feedback"></div>
+        <div class="btnrow hidden" id="gq-nextrow"><button class="btn primary" id="gq-next">Next →</button></div>
+      </div>
+      <div id="gq-final" class="finalscore hidden">
+        <div class="big" id="gq-final-text"></div>
+        <p id="gq-final-sub"></p>
+        <div class="btnrow"><button class="btn rose" id="gq-restart">↻ Play again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READING ============ -->
+  <section id="sec-reading">
+    <div class="levelrow">
+      <span class="lbl">Furigana:</span>
+      <div class="seg" id="seg-furi">
+        <button data-furi="on">On</button>
+        <button data-furi="off">Off</button>
+      </div>
+    </div>
+    <h3 class="r-head">📖 Sentence Quiz — what does it mean?</h3>
+    <div class="quizcard">
+      <div class="scorebar"><span id="rq-progress">Question 0 / 10</span><span id="rq-score">Score: 0</span></div>
+      <div id="rq-body">
+        <div class="reading-sentence" id="rq-sentence"></div>
+        <div class="quiz-sub">Choose the correct English translation</div>
+        <div class="opts" id="rq-opts"></div>
+        <div class="feedback" id="rq-feedback"></div>
+        <div class="btnrow hidden" id="rq-nextrow"><button class="btn primary" id="rq-next">Next →</button></div>
+      </div>
+      <div id="rq-final" class="finalscore hidden">
+        <div class="big" id="rq-final-text"></div>
+        <p id="rq-final-sub"></p>
+        <div class="btnrow"><button class="btn rose" id="rq-restart">↻ Play again</button></div>
+      </div>
+    </div>
+    <h3 class="r-head">📚 Passages — read and answer</h3>
+    <div id="passage-list"></div>
+    <div id="passage-view" class="hidden">
+      <div class="btnrow"><button class="btn" id="pv-back">← Back to passages</button></div>
+      <div class="passage-card">
+        <div class="passage-title" id="pv-title"></div>
+        <div class="passage-text" id="pv-text"></div>
+        <div id="pv-questions"></div>
+        <div class="btnrow"><button class="btn rose" id="pv-showtrans">Show translation</button></div>
+        <div class="passage-trans hidden" id="pv-trans"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  Progress saves on this device (in your browser). Ganbatte, Airin! 🌸<br>
+  Kanji data: kanji-data (davidluzgouveia) · Vocab &amp; grammar data: OpenJLPT<br>
+  Reading sentences: OpenJLPT / Tatoeba examples
+</footer>
+
+<script src="kanji-data.js"></script>
+<script src="vocab-data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="reading-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const shuffleArr = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const sample = (arr,n) => shuffleArr(arr).slice(0,n);
+const MIN_MS = 60000, DAY_MS = 86400000;
+/* Safe storage: uses localStorage where the browser allows it, and falls back
+   to in-memory storage where it is blocked (e.g. sandboxed file previews), so
+   the app never dies on a storage error. On a normal page / GitHub Pages,
+   localStorage works and everything persists between visits. */
+const store = (() => {
+  let ls = null;
+  try { const t = '__irin_probe__'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); ls = window.localStorage; } catch(e){ ls = null; }
+  const mem = new Map();
+  return {
+    persistent: !!ls,
+    get: k => { try { return ls ? ls.getItem(k) : (mem.has(k) ? mem.get(k) : null); } catch(e){ return mem.has(k) ? mem.get(k) : null; } },
+    set: (k, v) => { try { if(ls) ls.setItem(k, v); else mem.set(k, String(v)); } catch(e){ mem.set(k, String(v)); } },
+    del: k => { try { if(ls) ls.removeItem(k); } catch(e){} mem.delete(k); }
+  };
+})();
+
+/* ================= Local accounts & session (device-local, no server) =================
+   Accounts: localStorage 'irin-n3-accounts' = { username: {hash, created} }
+   Session:  localStorage 'irin-n3-session' = username
+   Passwords are stored only as a djb2 hash (never plaintext).
+   ALL progress keys are namespaced per user: 'irin-n3-<username>-<base>'. */
+const SESSION_KEY = 'irin-n3-session';
+const ACCOUNTS_KEY = 'irin-n3-accounts';
+function hashPw(s){
+  let h = 5381;
+  for(let i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+  return 'h' + (h >>> 0).toString(16);
+}
+function loadAccounts(){
+  try { const o = JSON.parse(store.get(ACCOUNTS_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+function saveAccounts(a){ store.set(ACCOUNTS_KEY, JSON.stringify(a)); }
+let USER = store.get(SESSION_KEY) || null;
+if(USER && !loadAccounts()[USER]) USER = null; // stale session
+function userKey(legacy){ return 'irin-n3-' + USER + '-' + legacy.replace(/^irin-n3-/, ''); }
+const LEGACY_KEYS = ['irin-n3-progress', 'irin-n3-vocab-progress', 'irin-n3-grammar-progress',
+                     'irin-n3-newday', 'irin-n3-vocab-newday', 'irin-n3-grammar-newday'];
+function adoptLegacy(username){
+  // First account ever created inherits any pre-login progress so nothing is lost.
+  LEGACY_KEYS.forEach(k => {
+    const v = store.get(k);
+    if(v !== null){
+      store.set('irin-n3-' + username + '-' + k.replace(/^irin-n3-/, ''), v);
+      store.del(k);
+    }
+  });
+}
+function wireLogin(){
+  const err = msg => { $('login-error').textContent = msg; };
+  const serr = msg => { $('signup-error').textContent = msg; };
+  const userEl = $('login-user'), passEl = $('login-pass');
+  const sUser = $('signup-user'), sPass = $('signup-pass'), sPass2 = $('signup-pass2');
+  const showSignup = () => { $('login-screen').classList.add('hidden'); $('signup-screen').classList.remove('hidden'); };
+  const showLogin = () => { $('signup-screen').classList.add('hidden'); $('login-screen').classList.remove('hidden'); };
+  $('link-to-signup').addEventListener('click', () => { err(''); showSignup(); });
+  $('link-to-login').addEventListener('click', () => { serr(''); showLogin(); });
+  $('btn-create').addEventListener('click', () => {
+    const u = sUser.value.trim().toLowerCase(), p = sPass.value, p2 = sPass2.value;
+    if(!u || !p) return serr('Please enter your email and a password.');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)) return serr('That email address does not look right — please check it.');
+    if(p.length < 4) return serr('Password needs at least 4 characters.');
+    if(p !== p2) return serr('The two passwords do not match — please type them again.');
+    const accounts = loadAccounts();
+    if(accounts[u]) return serr('An account with this email already exists — go back and sign in instead.');
+    const first = Object.keys(accounts).length === 0;
+    accounts[u] = { hash: hashPw(u + ':' + p), created: Date.now() };
+    saveAccounts(accounts);
+    if(first) adoptLegacy(u);
+    // Account made — back to the sign-in page to log in (no auto sign-in).
+    sUser.value = ''; sPass.value = ''; sPass2.value = ''; serr('');
+    userEl.value = u; passEl.value = '';
+    err('');
+    $('login-success').textContent = 'Account created ✓ Now sign in with your email and password.';
+    showLogin();
+    passEl.focus();
+  });
+  $('btn-signin').addEventListener('click', () => {
+    const u = userEl.value.trim().toLowerCase(), p = passEl.value;
+    if(!u || !p) return err('Please enter your email and password.');
+    const accounts = loadAccounts();
+    if(!accounts[u]) return err("No account with this email yet — tap “Create a new account” first.");
+    if(accounts[u].hash !== hashPw(u + ':' + p)) return err('Wrong password — please try again.');
+    store.set(SESSION_KEY, u);
+    location.reload();
+  });
+  [userEl, passEl].forEach(el => el.addEventListener('keydown', e => { if(e.key === 'Enter') $('btn-signin').click(); }));
+  [sUser, sPass, sPass2].forEach(el => el.addEventListener('keydown', e => { if(e.key === 'Enter') $('btn-create').click(); }));
+}
+if(!USER){
+  $('login-screen').classList.remove('hidden');
+  wireLogin();
+  return; // app initialises after sign-in (page reloads with a session)
+}
+$('userbar').classList.remove('hidden');
+$('user-greet').textContent = 'Welcome back, ' + USER + ' 🌸';
+$('btn-logout').addEventListener('click', () => {
+  store.del(SESSION_KEY);
+  location.reload();
+});
+
+/* ---------- Per-user review log: every SRS grade press ---------- */
+function logReview(deck, id, grade){
+  const key = userKey('irin-n3-reviewlog');
+  let log = [];
+  try { const a = JSON.parse(store.get(key) || '[]'); if(Array.isArray(a)) log = a; } catch(e){ log = []; }
+  log.push({ ts: Date.now(), deck: deck, id: id, grade: grade });
+  if(log.length > 2000) log = log.slice(-2000);
+  store.set(key, JSON.stringify(log));
+}
+function loadReviewLog(){
+  try { const a = JSON.parse(store.get(userKey('irin-n3-reviewlog')) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function readStore(legacy){
+  try { const o = JSON.parse(store.get(userKey(legacy)) || '{}'); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+
+/* ================= SRS engine (simplified SM-2, Anki-style) =================
+   Per-card state: { s:'learn'|'review', ease, ivl (days), due (ms timestamp) }
+   New card:  Again -> learn, due +10min | Hard -> review 1d | Good -> review 3d | Easy -> review 7d
+   Learning:  Again -> due +10min | Hard -> 1d | Good -> 3d | Easy -> 7d (graduates to review)
+   Review:    Again -> learn, due +10min, ease -0.20 (min 1.3)
+              Hard  -> ivl x1.2 (at least ivl+1d), ease -0.15 (min 1.3)
+              Good  -> ivl x ease (ease starts 2.5)
+              Easy  -> ivl x ease x 1.3, ease +0.15
+   Interval cap: 180 days. New cards per day: 20 per deck. */
+function fmtIvl(days){
+  if(days < 1){
+    const mins = Math.round(days*1440);
+    if(mins <= 10) return '<10m';
+    if(mins < 60) return mins + 'm';
+    return Math.round(mins/60) + 'h';
+  }
+  if(days < 60){
+    const d = Math.round(days*10)/10;
+    return (Number.isInteger(d) ? d : d.toFixed(1)) + 'd';
+  }
+  const mo = Math.round(days/30*10)/10;
+  return (Number.isInteger(mo) ? mo : mo.toFixed(1)) + 'mo';
+}
+function nextState(st, grade, now){
+  const ease = (st && st.ease) ? st.ease : 2.5;
+  if(!st || st.s === 'learn'){
+    switch(grade){
+      case 'again': return { s:'learn',  ease:ease, ivl:10/1440, due: now + 10*MIN_MS };
+      case 'hard':  return { s:'review', ease:ease, ivl:1, due: now + 1*DAY_MS };
+      case 'good':  return { s:'review', ease:ease, ivl:3, due: now + 3*DAY_MS };
+      case 'easy':  return { s:'review', ease:ease, ivl:7, due: now + 7*DAY_MS };
+    }
+  }
+  const ivl = st.ivl || 1;
+  switch(grade){
+    case 'again': return { s:'learn', ease:Math.max(1.3, ease-0.20), ivl:10/1440, due: now + 10*MIN_MS };
+    case 'hard': { const ni = Math.min(180, Math.max(ivl*1.2, ivl+1)); return { s:'review', ease:Math.max(1.3, ease-0.15), ivl:ni, due: now + ni*DAY_MS }; }
+    case 'good': { const ni = Math.min(180, ivl*ease); return { s:'review', ease:ease, ivl:ni, due: now + ni*DAY_MS }; }
+    case 'easy': { const ni = Math.min(180, ivl*ease*1.3); return { s:'review', ease:ease+0.15, ivl:ni, due: now + ni*DAY_MS }; }
+  }
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function loadStore(storeKey){
+  let raw = {};
+  try { raw = JSON.parse(store.get(storeKey) || '{}'); } catch(e){ raw = {}; }
+  if(!raw || typeof raw !== 'object') raw = {};
+  // Migrate old know/learning marks: known -> review, 3d interval, due in 3 days; learning -> new (dropped)
+  const now = Date.now();
+  let changed = false;
+  for(const k of Object.keys(raw)){
+    if(typeof raw[k] === 'string'){
+      changed = true;
+      if(raw[k] === 'known') raw[k] = { s:'review', ease:2.5, ivl:3, due: now + 3*DAY_MS };
+      else delete raw[k];
+    }
+  }
+  if(changed) store.set(storeKey, JSON.stringify(raw));
+  return raw;
+}
+
+/* ---------- SRS deck factory (shared by Kanji Cards & Vocab Cards) ---------- */
+function createDeck(cfg){
+  const store = loadStore(cfg.storeKey);
+  const save = () => store.set(cfg.storeKey, JSON.stringify(store));
+  const newCount = () => {
+    try { const o = JSON.parse(store.get(cfg.newDayKey) || '{}'); return o.date === todayStr() ? (o.count || 0) : 0; }
+    catch(e){ return 0; }
+  };
+  const bumpNew = () => store.set(cfg.newDayKey, JSON.stringify({ date: todayStr(), count: newCount() + 1 }));
+  let queue = [], pos = 0, flipped = false;
+
+  function counts(){
+    const now = Date.now();
+    const items = cfg.pool();
+    let due = 0, fresh = 0, known = 0;
+    for(const it of items){
+      const s = store[cfg.keyOf(it)];
+      if(!s) fresh++;
+      else if(s.due <= now) due++;
+      if(s && s.s === 'review') known++;
+    }
+    const newAvail = Math.min(fresh, Math.max(0, 20 - newCount()));
+    return { due, fresh, newAvail, known, total: items.length };
+  }
+  function updateHeader(){
+    const c = counts();
+    cfg.els.ptext.textContent = 'Due: ' + c.due + ' · New: ' + c.newAvail + ' · Known total: ' + c.known + ' / ' + c.total;
+    cfg.els.pbar.style.width = c.total ? (c.known/c.total*100) + '%' : '0%';
+  }
+  function buildSession(ahead){
+    const now = Date.now();
+    const items = cfg.pool();
+    if(ahead){
+      queue = items
+        .filter(it => { const s = store[cfg.keyOf(it)]; return s && s.due > now; })
+        .sort((a,b) => store[cfg.keyOf(a)].due - store[cfg.keyOf(b)].due)
+        .slice(0, 10);
+    } else {
+      const due = items
+        .filter(it => { const s = store[cfg.keyOf(it)]; return s && s.due <= now; })
+        .sort((a,b) => store[cfg.keyOf(a)].due - store[cfg.keyOf(b)].due);
+      const allowance = Math.max(0, 20 - newCount());
+      const fresh = items.filter(it => !store[cfg.keyOf(it)]).slice(0, allowance);
+      queue = due.concat(fresh);
+    }
+    pos = 0; flipped = false;
+    render();
+  }
+  function render(){
+    cfg.els.card.classList.toggle('flipped', flipped);
+    updateHeader();
+    if(!queue.length){
+      cfg.fillEmpty();
+      cfg.els.counter.textContent = 'Nothing due right now.';
+      cfg.els.reviewbar.classList.add('hidden');
+      cfg.els.aheadrow.classList.remove('hidden');
+      return;
+    }
+    cfg.els.aheadrow.classList.add('hidden');
+    const it = queue[pos];
+    cfg.fill(it, store[cfg.keyOf(it)]);
+    cfg.els.counter.textContent = 'Card ' + (pos+1) + ' / ' + queue.length + ' in this session';
+    cfg.els.reviewbar.classList.toggle('hidden', !flipped);
+    if(flipped){
+      const now = Date.now();
+      const cur = store[cfg.keyOf(it)] || null;
+      cfg.els.reviewbar.querySelectorAll('.rv-btn').forEach(b => {
+        const ns = nextState(cur, b.dataset.grade, now);
+        b.querySelector('.iv').textContent = fmtIvl((ns.due - now)/DAY_MS);
+      });
+    }
+  }
+  function grade(g){
+    if(!queue.length) return;
+    const it = queue[pos];
+    const key = cfg.keyOf(it);
+    const wasNew = !store[key];
+    store[key] = nextState(store[key] || null, g, Date.now());
+    save();
+    if(cfg.onGrade) cfg.onGrade(g, it);
+    if(wasNew) bumpNew();
+    queue.splice(pos, 1);
+    if(g === 'again') queue.push(it); // Anki-style: failed cards come back later in the session
+    if(pos >= queue.length) pos = Math.max(0, queue.length - 1);
+    flipped = false;
+    if(!queue.length) buildSession(false); else render();
+  }
+  cfg.els.card.addEventListener('click', () => { if(queue.length){ flipped = !flipped; render(); } });
+  cfg.els.prev.addEventListener('click', () => { if(queue.length){ pos = (pos-1+queue.length)%queue.length; flipped = false; render(); } });
+  cfg.els.next.addEventListener('click', () => { if(queue.length){ pos = (pos+1)%queue.length; flipped = false; render(); } });
+  cfg.els.shuffle.addEventListener('click', () => { queue = shuffleArr(queue); pos = 0; flipped = false; render(); });
+  cfg.els.reviewbar.querySelectorAll('.rv-btn').forEach(b => b.addEventListener('click', () => grade(b.dataset.grade)));
+  cfg.els.ahead.addEventListener('click', () => buildSession(true));
+  return { rebuild: () => buildSession(false) };
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+    document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+    $('sec-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- Level state (kanji & vocab have separate selectors) ---------- */
+let levelSel = store.get('irin-n3-level') || 'both';
+if(!['N4','N3','both'].includes(levelSel)) levelSel = 'both';
+let vocabLevel = store.get('irin-n3-vocab-level') || 'both';
+if(!['N4','N3','both'].includes(vocabLevel)) vocabLevel = 'both';
+const kanjiPool = () => KANJI_N3.filter(k => levelSel==='both' || k.level===levelSel);
+const vocabPool = () => VOCAB.filter(v => vocabLevel==='both' || v.level===vocabLevel);
+
+/* ---------- Kanji deck ---------- */
+const kanjiDeck = createDeck({
+  storeKey: userKey('irin-n3-progress'),
+  newDayKey: userKey('irin-n3-newday'),
+  onGrade: (g, it) => { logReview('kanji', it.kanji, g); renderFeedback(); },
+  pool: kanjiPool,
+  keyOf: k => k.kanji,
+  els: {
+    card: $('k-flashcard'), counter: $('k-fc-counter'),
+    ptext: $('k-progress-text'), pbar: $('k-progress-bar'),
+    reviewbar: $('k-reviewbar'), aheadrow: $('k-aheadrow'), ahead: $('k-btn-ahead'),
+    prev: $('k-btn-prev'), next: $('k-btn-next'), shuffle: $('k-btn-shuffle')
+  },
+  fill(k, st){
+    $('k-fc-main').textContent = k.kanji;
+    $('k-fc-level').textContent = k.level;
+    $('k-fc-on').innerHTML = '<span class="lab">ON</span>' + (k.on.length ? k.on.join('、 ') : '—');
+    $('k-fc-kun').innerHTML = '<span class="lab">KUN</span>' + (k.kun.length ? k.kun.join('、 ') : '—');
+    $('k-fc-meanings').textContent = k.meanings.join(', ');
+    $('k-fc-strokes').textContent = 'Strokes: ' + k.strokes + '  ·  ' + k.level;
+    $('k-fc-state').textContent = !st ? '✨ New card' : st.s === 'learn' ? '📖 Learning step' : '🗓 Review · interval ' + fmtIvl(st.ivl);
+  },
+  fillEmpty(){
+    $('k-fc-main').textContent = '🎉';
+    $('k-fc-level').textContent = '';
+    $('k-fc-on').textContent = ''; $('k-fc-kun').textContent = '';
+    $('k-fc-meanings').textContent = 'All caught up!';
+    $('k-fc-strokes').textContent = 'Come back tomorrow for more reviews.';
+    $('k-fc-state').textContent = '✓ Done for now';
+  }
+});
+
+/* ---------- Vocab deck ---------- */
+const vocabDeck = createDeck({
+  storeKey: userKey('irin-n3-vocab-progress'),
+  newDayKey: userKey('irin-n3-vocab-newday'),
+  onGrade: (g, it) => { logReview('vocab', it.word + '|' + it.reading, g); renderFeedback(); },
+  pool: vocabPool,
+  keyOf: v => v.word + '|' + v.reading,
+  els: {
+    card: $('v-flashcard'), counter: $('v-fc-counter'),
+    ptext: $('v-progress-text'), pbar: $('v-progress-bar'),
+    reviewbar: $('v-reviewbar'), aheadrow: $('v-aheadrow'), ahead: $('v-btn-ahead'),
+    prev: $('v-btn-prev'), next: $('v-btn-next'), shuffle: $('v-btn-shuffle')
+  },
+  fill(v, st){
+    $('v-fc-main').textContent = v.word;
+    $('v-fc-level').textContent = v.level;
+    $('v-fc-reading').innerHTML = '<span class="lab">READING</span>' + v.reading;
+    $('v-fc-romaji').innerHTML = '<span class="lab">ROMAJI</span>' + (v.romaji || '—');
+    $('v-fc-meanings').textContent = v.meanings.join('; ');
+    if(v.example){
+      $('v-fc-example').classList.remove('hidden');
+      $('v-fc-ex-ja').textContent = v.example.ja;
+      $('v-fc-ex-en').textContent = v.example.en;
+    } else $('v-fc-example').classList.add('hidden');
+    $('v-fc-state').textContent = !st ? '✨ New card' : st.s === 'learn' ? '📖 Learning step' : '🗓 Review · interval ' + fmtIvl(st.ivl);
+  },
+  fillEmpty(){
+    $('v-fc-main').textContent = '🎉';
+    $('v-fc-level').textContent = '';
+    $('v-fc-reading').textContent = ''; $('v-fc-romaji').textContent = '';
+    $('v-fc-meanings').textContent = 'All caught up!';
+    $('v-fc-example').classList.add('hidden');
+    $('v-fc-state').textContent = '✓ Done for now';
+  }
+});
+
+/* ---------- Grammar deck (same SRS engine as Kanji & Vocab) ---------- */
+function grammarCardExample(g){
+  return g.examples.find(e => e.jp.includes(g.key)) || g.examples[0];
+}
+const grammarDeck = createDeck({
+  storeKey: userKey('irin-n3-grammar-progress'),
+  newDayKey: userKey('irin-n3-grammar-newday'),
+  onGrade: (g, it) => { logReview('grammar', it.point, g); renderFeedback(); },
+  pool: () => GRAMMAR_N3,
+  keyOf: g => g.point,
+  els: {
+    card: $('gc-flashcard'), counter: $('gc-fc-counter'),
+    ptext: $('gc-progress-text'), pbar: $('gc-progress-bar'),
+    reviewbar: $('gc-reviewbar'), aheadrow: $('gc-aheadrow'), ahead: $('gc-btn-ahead'),
+    prev: $('gc-btn-prev'), next: $('gc-btn-next'), shuffle: $('gc-btn-shuffle')
+  },
+  fill(g, st){
+    const ex = grammarCardExample(g);
+    $('gc-fc-point').textContent = g.point;
+    $('gc-fc-sentence').textContent = ex.jp.includes(g.key) ? ex.jp.replace(g.key, '＿＿＿＿') : ex.jp;
+    $('gc-fc-meaning').textContent = g.meaning;
+    $('gc-fc-formation').textContent = 'How it attaches: ' + g.formation;
+    $('gc-fc-ex-ja').textContent = ex.jp;
+    $('gc-fc-ex-en').textContent = ex.en;
+    $('gc-fc-state').textContent = !st ? '✨ New card' : st.s === 'learn' ? '📖 Learning step' : '🗓 Review · interval ' + fmtIvl(st.ivl);
+  },
+  fillEmpty(){
+    $('gc-fc-point').textContent = '🎉';
+    $('gc-fc-sentence').textContent = '';
+    $('gc-fc-meaning').textContent = 'All caught up!';
+    $('gc-fc-formation').textContent = '';
+    $('gc-fc-ex-ja').textContent = 'Come back tomorrow for more reviews.';
+    $('gc-fc-ex-en').textContent = '';
+    $('gc-fc-state').textContent = '✓ Done for now';
+  }
+});
+grammarDeck.rebuild();
+
+/* ---------- Level selectors ---------- */
+function syncSegs(ids, val){
+  ids.forEach(id => document.querySelectorAll('#'+id+' button').forEach(b => b.classList.toggle('active', b.dataset.level === val)));
+}
+function setLevel(lv){
+  levelSel = lv;
+  store.set('irin-n3-level', lv);
+  syncSegs(['seg-cards','seg-kquiz'], lv);
+  kanjiDeck.rebuild();
+  startKanjiQuiz();
+}
+function setVocabLevel(lv){
+  vocabLevel = lv;
+  store.set('irin-n3-vocab-level', lv);
+  syncSegs(['seg-vcards','seg-vquiz'], lv);
+  vocabDeck.rebuild();
+  startVocabQuiz();
+}
+document.querySelectorAll('#seg-cards button, #seg-kquiz button').forEach(b => b.addEventListener('click', () => setLevel(b.dataset.level)));
+document.querySelectorAll('#seg-vcards button, #seg-vquiz button').forEach(b => b.addEventListener('click', () => setVocabLevel(b.dataset.level)));
+syncSegs(['seg-cards','seg-kquiz'], levelSel);
+syncSegs(['seg-vcards','seg-vquiz'], vocabLevel);
+kanjiDeck.rebuild();
+vocabDeck.rebuild();
+
+/* ---------- Kanji Quiz ---------- */
+let quizMode = 'meaning';
+document.querySelectorAll('#seg-mode button').forEach(b=>{
+  b.classList.toggle('active', b.dataset.mode===quizMode);
+  b.addEventListener('click', ()=>{
+    quizMode = b.dataset.mode;
+    document.querySelectorAll('#seg-mode button').forEach(x=>x.classList.toggle('active', x===b));
+    startKanjiQuiz();
+  });
+});
+let kq = null;
+function buildKanjiQuestion(){
+  let p = kanjiPool();
+  if(quizMode==='onyomi') p = p.filter(k => k.on.length);
+  const k = p[Math.floor(Math.random()*p.length)];
+  const answer = quizMode==='meaning' ? k.meanings[0] : k.on[0];
+  const seen = new Set([answer]);
+  const distractors = [];
+  const shuffled = shuffleArr(p);
+  for(const other of shuffled){
+    if(distractors.length>=3) break;
+    if(other.kanji===k.kanji) continue;
+    const val = quizMode==='meaning' ? other.meanings[0] : (other.on[0]||null);
+    if(val && !seen.has(val)){ seen.add(val); distractors.push(val); }
+  }
+  return { kanji:k.kanji, answer, options: shuffleArr([answer].concat(distractors)) };
+}
+function startKanjiQuiz(){
+  kq = { idx:0, score:0, answered:false, questions:[] };
+  const n = Math.min(10, kanjiPool().length);
+  for(let i=0;i<n;i++) kq.questions.push(buildKanjiQuestion());
+  $('kq-final').classList.add('hidden');
+  $('kq-body').classList.remove('hidden');
+  renderKanjiQuestion();
+}
+function renderKanjiQuestion(){
+  const q = kq.questions[kq.idx];
+  kq.answered = false;
+  $('kq-progress').textContent = 'Question ' + (kq.idx+1) + ' / ' + kq.questions.length;
+  $('kq-score').textContent = 'Score: ' + kq.score;
+  $('kq-kanji').textContent = q.kanji;
+  $('kq-prompt').textContent = quizMode==='meaning' ? 'What does this kanji mean?' : 'What is the on\'yomi reading?';
+  $('kq-feedback').textContent = ''; $('kq-feedback').className = 'feedback';
+  $('kq-nextrow').classList.add('hidden');
+  const box = $('kq-opts'); box.innerHTML = '';
+  q.options.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.addEventListener('click', ()=> answerKanji(b, opt));
+    box.appendChild(b);
+  });
+}
+function answerKanji(btn, opt){
+  if(kq.answered) return;
+  kq.answered = true;
+  const q = kq.questions[kq.idx];
+  document.querySelectorAll('#kq-opts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===q.answer) b.classList.add('correct');
+  });
+  if(opt===q.answer){
+    kq.score++;
+    $('kq-feedback').textContent = '⭕ Correct!';
+    $('kq-feedback').className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    $('kq-feedback').textContent = '❌ The answer is: ' + q.answer;
+    $('kq-feedback').className = 'feedback bad';
+  }
+  $('kq-score').textContent = 'Score: ' + kq.score;
+  $('kq-next').textContent = (kq.idx===kq.questions.length-1) ? 'See result →' : 'Next →';
+  $('kq-nextrow').classList.remove('hidden');
+}
+$('kq-next').addEventListener('click', ()=>{
+  if(kq.idx < kq.questions.length-1){ kq.idx++; renderKanjiQuestion(); }
+  else {
+    $('kq-body').classList.add('hidden');
+    $('kq-final').classList.remove('hidden');
+    $('kq-final-text').textContent = kq.score + ' / ' + kq.questions.length;
+    $('kq-final-sub').textContent = kq.score===kq.questions.length ? 'Perfect! Amazing 🌸' :
+      kq.score>=7 ? 'Great job! Keep going 💪' : 'Good try — review the cards and try again!';
+  }
+});
+$('kq-restart').addEventListener('click', startKanjiQuiz);
+startKanjiQuiz();
+
+/* ---------- Vocab Quiz ---------- */
+let vq = null;
+function buildVocabQuestion(){
+  const p = vocabPool();
+  const v = p[Math.floor(Math.random()*p.length)];
+  const answer = v.meanings[0];
+  const seen = new Set([answer]);
+  const distractors = [];
+  for(const other of shuffleArr(p)){
+    if(distractors.length>=3) break;
+    if(other.word===v.word && other.reading===v.reading) continue;
+    const val = other.meanings[0];
+    if(val && !seen.has(val)){ seen.add(val); distractors.push(val); }
+  }
+  return { word:v.word, answer, options: shuffleArr([answer].concat(distractors)) };
+}
+function startVocabQuiz(){
+  vq = { idx:0, score:0, answered:false, questions:[] };
+  const n = Math.min(10, vocabPool().length);
+  for(let i=0;i<n;i++) vq.questions.push(buildVocabQuestion());
+  $('vq-final').classList.add('hidden');
+  $('vq-body').classList.remove('hidden');
+  renderVocabQuestion();
+}
+function renderVocabQuestion(){
+  const q = vq.questions[vq.idx];
+  vq.answered = false;
+  $('vq-progress').textContent = 'Question ' + (vq.idx+1) + ' / ' + vq.questions.length;
+  $('vq-score').textContent = 'Score: ' + vq.score;
+  $('vq-word').textContent = q.word;
+  $('vq-feedback').textContent = ''; $('vq-feedback').className = 'feedback';
+  $('vq-nextrow').classList.add('hidden');
+  const box = $('vq-opts'); box.innerHTML = '';
+  q.options.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.addEventListener('click', ()=> answerVocab(b, opt));
+    box.appendChild(b);
+  });
+}
+function answerVocab(btn, opt){
+  if(vq.answered) return;
+  vq.answered = true;
+  const q = vq.questions[vq.idx];
+  document.querySelectorAll('#vq-opts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===q.answer) b.classList.add('correct');
+  });
+  if(opt===q.answer){
+    vq.score++;
+    $('vq-feedback').textContent = '⭕ Correct!';
+    $('vq-feedback').className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    $('vq-feedback').textContent = '❌ The answer is: ' + q.answer;
+    $('vq-feedback').className = 'feedback bad';
+  }
+  $('vq-score').textContent = 'Score: ' + vq.score;
+  $('vq-next').textContent = (vq.idx===vq.questions.length-1) ? 'See result →' : 'Next →';
+  $('vq-nextrow').classList.remove('hidden');
+}
+$('vq-next').addEventListener('click', ()=>{
+  if(vq.idx < vq.questions.length-1){ vq.idx++; renderVocabQuestion(); }
+  else {
+    $('vq-body').classList.add('hidden');
+    $('vq-final').classList.remove('hidden');
+    $('vq-final-text').textContent = vq.score + ' / ' + vq.questions.length;
+    $('vq-final-sub').textContent = vq.score===vq.questions.length ? 'Perfect! Amazing 🌸' :
+      vq.score>=7 ? 'Great job! Keep going 💪' : 'Good try — review the cards and try again!';
+  }
+});
+$('vq-restart').addEventListener('click', startVocabQuiz);
+startVocabQuiz();
+
+/* ---------- Grammar list ---------- */
+const glist = $('grammar-list');
+GRAMMAR_N3.forEach((g,i)=>{
+  const item = document.createElement('div');
+  item.className = 'g-item';
+  const exHtml = g.examples.map(e =>
+    '<div class="g-ex"><div class="jp">' + e.jp + '</div>' +
+    (e.romaji ? '<div class="romaji">' + e.romaji + '</div>' : '') +
+    '<div class="en">' + e.en + '</div></div>').join('');
+  item.innerHTML =
+    '<button class="g-head"><span>' + (i+1) + '. ' + g.point + '</span><span class="arrow">▼</span></button>' +
+    '<div class="g-body"><div class="g-meaning">' + g.meaning + '</div>' +
+    '<div class="g-formation"><b>How it attaches:</b> ' + g.formation + '</div>' + exHtml + '</div>';
+  item.querySelector('.g-head').addEventListener('click', ()=> item.classList.toggle('open'));
+  glist.appendChild(item);
+});
+
+/* ---------- Grammar Quiz (quiz-eligible points only): Multiple choice + Type in ---------- */
+const QUIZ_GRAMMAR = GRAMMAR_N3.filter(g => g.quiz);
+let gqMode = 'mc';
+let gq = null;
+function buildGrammarQuestions(){
+  const usable = [];
+  QUIZ_GRAMMAR.forEach(g => g.examples.forEach(e => { if(e.jp.includes(g.key)) usable.push({g, e}); }));
+  const picked = sample(usable, Math.min(10, usable.length));
+  return picked.map(({g, e})=>{
+    const others = sample(QUIZ_GRAMMAR.filter(x=>x.point!==g.point), 3).map(x=>x.point);
+    return {
+      sentence: e.jp.replace(g.key, '＿＿＿＿'),
+      full: e.jp,
+      en: e.en, answer: g.point, key: g.key,
+      options: shuffleArr([g.point].concat(others))
+    };
+  });
+}
+function startGrammarQuiz(){
+  gq = { idx:0, score:0, answered:false, questions: buildGrammarQuestions() };
+  $('gq-final').classList.add('hidden');
+  $('gq-body').classList.remove('hidden');
+  renderGrammarQuestion();
+}
+function renderGrammarQuestion(){
+  const q = gq.questions[gq.idx];
+  gq.answered = false;
+  $('gq-progress').textContent = 'Question ' + (gq.idx+1) + ' / ' + gq.questions.length;
+  $('gq-score').textContent = 'Score: ' + gq.score;
+  $('gq-sentence').textContent = q.sentence;
+  $('gq-en').textContent = q.en;
+  $('gq-feedback').textContent = ''; $('gq-feedback').className = 'feedback';
+  $('gq-nextrow').classList.add('hidden');
+  const box = $('gq-opts'); box.innerHTML = '';
+  if(gqMode === 'mc'){
+    box.classList.remove('hidden');
+    $('gq-typein').classList.add('hidden');
+    q.options.forEach(opt=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      b.addEventListener('click', ()=> answerGrammar(b, opt));
+      box.appendChild(b);
+    });
+  } else {
+    box.classList.add('hidden');
+    $('gq-typein').classList.remove('hidden');
+    const inp = $('gq-input');
+    inp.value = ''; inp.className = 'typein-input'; inp.disabled = false;
+    $('gq-check').disabled = false;
+  }
+}
+function finishGrammarAnswer(correct){
+  const q = gq.questions[gq.idx];
+  if(correct){
+    gq.score++;
+    $('gq-feedback').textContent = '⭕ Correct! ' + q.full;
+    $('gq-feedback').className = 'feedback good';
+  } else {
+    $('gq-feedback').textContent = '❌ The answer is: ' + q.answer + ' — ' + q.full;
+    $('gq-feedback').className = 'feedback bad';
+  }
+  $('gq-score').textContent = 'Score: ' + gq.score;
+  $('gq-next').textContent = (gq.idx===gq.questions.length-1) ? 'See result →' : 'Next →';
+  $('gq-nextrow').classList.remove('hidden');
+}
+function answerGrammar(btn, opt){
+  if(gq.answered) return;
+  gq.answered = true;
+  const q = gq.questions[gq.idx];
+  document.querySelectorAll('#gq-opts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===q.answer) b.classList.add('correct');
+  });
+  if(opt !== q.answer) btn.classList.add('wrong');
+  finishGrammarAnswer(opt === q.answer);
+}
+function normTyped(s){
+  return (s || '').trim().replace(/^〜+/, '').replace(/[\s。、]+$/, '').trim();
+}
+function checkGrammarTyped(){
+  if(!gq || gq.answered || gqMode !== 'type') return;
+  gq.answered = true;
+  const q = gq.questions[gq.idx];
+  const inp = $('gq-input');
+  const val = normTyped(inp.value);
+  // Lenient: the point's key, the point with or without 〜, or the exact surface form in the sentence
+  const ok = val !== '' && (val === normTyped(q.key) || val === normTyped(q.answer) || val === q.key);
+  inp.disabled = true;
+  $('gq-check').disabled = true;
+  inp.classList.add(ok ? 'right' : 'wrongin');
+  finishGrammarAnswer(ok);
+}
+$('gq-check').addEventListener('click', checkGrammarTyped);
+$('gq-input').addEventListener('keydown', e => { if(e.key === 'Enter') checkGrammarTyped(); });
+document.querySelectorAll('#seg-gqmode button').forEach(b=>{
+  b.classList.toggle('active', b.dataset.gqmode === gqMode);
+  b.addEventListener('click', ()=>{
+    gqMode = b.dataset.gqmode;
+    document.querySelectorAll('#seg-gqmode button').forEach(x=>x.classList.toggle('active', x===b));
+    startGrammarQuiz();
+  });
+});
+$('gq-next').addEventListener('click', ()=>{
+  if(gq.idx < gq.questions.length-1){ gq.idx++; renderGrammarQuestion(); }
+  else {
+    $('gq-body').classList.add('hidden');
+    $('gq-final').classList.remove('hidden');
+    $('gq-final-text').textContent = gq.score + ' / ' + gq.questions.length;
+    $('gq-final-sub').textContent = gq.score===gq.questions.length ? 'Perfect! Amazing 🌸' :
+      gq.score>=7 ? 'Great job! Keep going 💪' : 'Good try — check the Grammar tab and try again!';
+  }
+});
+$('gq-restart').addEventListener('click', startGrammarQuiz);
+startGrammarQuiz();
+
+/* ---------- Furigana helpers ---------- */
+let furiOn = store.get('irin-n3-furigana') !== 'off';
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function furiToHtml(furi){
+  return escHtml(furi).replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+}
+function stripFuri(furi){ return String(furi).replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1'); }
+function renderSentence(el, entry){
+  if(furiOn && entry.furi) el.innerHTML = furiToHtml(entry.furi);
+  else el.textContent = entry.ja;
+}
+function syncFuriSeg(){
+  document.querySelectorAll('#seg-furi button').forEach(b => b.classList.toggle('active', (b.dataset.furi === 'on') === furiOn));
+}
+document.querySelectorAll('#seg-furi button').forEach(b => b.addEventListener('click', ()=>{
+  furiOn = b.dataset.furi === 'on';
+  store.set('irin-n3-furigana', furiOn ? 'on' : 'off');
+  syncFuriSeg();
+  if(rq && rq.questions.length && rq.idx < rq.questions.length) renderSentence($('rq-sentence'), rq.questions[rq.idx].entry);
+  if(currentPassage >= 0) renderPassageText();
+}));
+syncFuriSeg();
+
+/* ---------- Reading: Sentence Quiz ---------- */
+let rq = null;
+function buildReadingQuestion(){
+  const entry = READING_SENTENCES[Math.floor(Math.random()*READING_SENTENCES.length)];
+  const target = entry.en.length;
+  const near = READING_SENTENCES
+    .filter(s => s !== entry && s.en !== entry.en)
+    .sort((a,b) => Math.abs(a.en.length - target) - Math.abs(b.en.length - target))
+    .slice(0, 40);
+  const seenEn = new Set([entry.en]);
+  const distractors = [];
+  for(const s of shuffleArr(near)){
+    if(distractors.length >= 3) break;
+    if(!seenEn.has(s.en)){ seenEn.add(s.en); distractors.push(s.en); }
+  }
+  return { entry, answer: entry.en, options: shuffleArr([entry.en].concat(distractors)) };
+}
+function startReadingQuiz(){
+  rq = { idx:0, score:0, answered:false, questions:[] };
+  const n = Math.min(10, READING_SENTENCES.length);
+  for(let i=0;i<n;i++) rq.questions.push(buildReadingQuestion());
+  $('rq-final').classList.add('hidden');
+  $('rq-body').classList.remove('hidden');
+  renderReadingQuestion();
+}
+function renderReadingQuestion(){
+  const q = rq.questions[rq.idx];
+  rq.answered = false;
+  $('rq-progress').textContent = 'Question ' + (rq.idx+1) + ' / ' + rq.questions.length;
+  $('rq-score').textContent = 'Score: ' + rq.score;
+  renderSentence($('rq-sentence'), q.entry);
+  $('rq-feedback').textContent = ''; $('rq-feedback').className = 'feedback';
+  $('rq-nextrow').classList.add('hidden');
+  const box = $('rq-opts'); box.innerHTML = '';
+  q.options.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.addEventListener('click', ()=> answerReading(b, opt));
+    box.appendChild(b);
+  });
+}
+function answerReading(btn, opt){
+  if(rq.answered) return;
+  rq.answered = true;
+  const q = rq.questions[rq.idx];
+  document.querySelectorAll('#rq-opts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===q.answer) b.classList.add('correct');
+  });
+  if(opt===q.answer){
+    rq.score++;
+    $('rq-feedback').textContent = '⭕ Correct!';
+    $('rq-feedback').className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    $('rq-feedback').textContent = '❌ The green one is the right translation.';
+    $('rq-feedback').className = 'feedback bad';
+  }
+  $('rq-score').textContent = 'Score: ' + rq.score;
+  $('rq-next').textContent = (rq.idx===rq.questions.length-1) ? 'See result →' : 'Next →';
+  $('rq-nextrow').classList.remove('hidden');
+}
+$('rq-next').addEventListener('click', ()=>{
+  if(rq.idx < rq.questions.length-1){ rq.idx++; renderReadingQuestion(); }
+  else {
+    $('rq-body').classList.add('hidden');
+    $('rq-final').classList.remove('hidden');
+    $('rq-final-text').textContent = rq.score + ' / ' + rq.questions.length;
+    $('rq-final-sub').textContent = rq.score===rq.questions.length ? 'Perfect! Amazing 🌸' :
+      rq.score>=7 ? 'Great job! Keep going 💪' : 'Good try — read the sentences again and retry!';
+  }
+});
+$('rq-restart').addEventListener('click', startReadingQuiz);
+startReadingQuiz();
+
+/* ---------- Reading: Passages ---------- */
+let currentPassage = -1;
+const plist = $('passage-list');
+PASSAGES.forEach((p, i)=>{
+  const b = document.createElement('button');
+  b.className = 'p-item';
+  b.innerHTML = '<span>' + escHtml(p.title) + '</span><span class="sub">' + p.questions.length + ' questions →</span>';
+  b.addEventListener('click', ()=> openPassage(i));
+  plist.appendChild(b);
+});
+function renderPassageText(){
+  if(currentPassage < 0) return;
+  const p = PASSAGES[currentPassage];
+  $('pv-text').innerHTML = furiOn ? furiToHtml(p.text) : escHtml(stripFuri(p.text));
+}
+function openPassage(i){
+  currentPassage = i;
+  const p = PASSAGES[i];
+  $('passage-list').classList.add('hidden');
+  $('passage-view').classList.remove('hidden');
+  $('pv-title').textContent = p.title;
+  renderPassageText();
+  $('pv-trans').textContent = p.en;
+  $('pv-trans').classList.add('hidden');
+  $('pv-showtrans').textContent = 'Show translation';
+  const box = $('pv-questions'); box.innerHTML = '';
+  p.questions.forEach((q, qi)=>{
+    const wrap = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'passage-q';
+    head.textContent = (qi+1) + '. ' + q.q;
+    wrap.appendChild(head);
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.options.forEach((opt, oi)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        opts.querySelectorAll('.opt').forEach(x=>{
+          x.disabled = true;
+          if(x.textContent === q.options[q.answer]) x.classList.add('correct');
+        });
+        if(oi !== q.answer) b.classList.add('wrong');
+      });
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts);
+    box.appendChild(wrap);
+  });
+}
+$('pv-back').addEventListener('click', ()=>{
+  currentPassage = -1;
+  $('passage-view').classList.add('hidden');
+  $('passage-list').classList.remove('hidden');
+});
+$('pv-showtrans').addEventListener('click', ()=>{
+  const nowHidden = $('pv-trans').classList.toggle('hidden');
+  $('pv-showtrans').textContent = nowHidden ? 'Show translation' : 'Hide translation';
+});
+
+/* ---------- "Your feedback" panel — computed from Airin's own review log ---------- */
+function renderFeedback(){
+  const goodEl = $('fb-good'), workEl = $('fb-work');
+  if(!goodEl || !workEl) return;
+  const log = loadReviewLog();
+  const now = Date.now();
+  const DECKS = [ ['kanji', 'Kanji'], ['vocab', 'Vocabulary'], ['grammar', 'Grammar'] ];
+  if(log.length < 10){
+    goodEl.innerHTML = '<li>Do a few review sessions and I’ll start spotting your strengths.</li>';
+    workEl.innerHTML = '<li>Do your first review session and I’ll start spotting your weak spots.</li>';
+    return;
+  }
+  const dayStrOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  // Streak: consecutive days (up to today, yesterday as grace) with at least 1 review
+  const days = {};
+  log.forEach(e => { days[dayStrOf(e.ts)] = true; });
+  let streak = 0;
+  const cur = new Date(); cur.setHours(0,0,0,0);
+  if(!days[dayStrOf(cur.getTime())]) cur.setDate(cur.getDate() - 1);
+  while(days[dayStrOf(cur.getTime())]){ streak++; cur.setDate(cur.getDate() - 1); }
+  // Per-deck Again-rate over the last 7 days
+  const since = now - 7*DAY_MS;
+  const stats = {};
+  DECKS.forEach(([d]) => { stats[d] = { total:0, again:0 }; });
+  log.forEach(e => { if(e.ts >= since && stats[e.deck]){ stats[e.deck].total++; if(e.grade === 'again') stats[e.deck].again++; } });
+  const good = [], work = [];
+  if(streak >= 2) good.push('🔥 ' + streak + '-day streak — you keep showing up, and it’s working.');
+  else if(streak === 1) good.push('🔥 You studied today — day 1 of a new streak. Keep it going!');
+  DECKS.forEach(([d, label]) => {
+    const s = stats[d];
+    if(s.total >= 10 && s.again / s.total < 0.15)
+      good.push(label + ' is a strength — only ' + Math.round(s.again / s.total * 100) + '% ‘Again’ in ' + s.total + ' reviews this week.');
+  });
+  // Grammar points graded Good/Easy consistently (never Again, at least 4 reviews)
+  const gp = {};
+  log.forEach(e => { if(e.deck === 'grammar'){ const o = gp[e.id] || (gp[e.id] = { n:0, again:0, ge:0 }); o.n++; if(e.grade === 'again') o.again++; if(e.grade === 'good' || e.grade === 'easy') o.ge++; } });
+  Object.keys(gp)
+    .filter(p => gp[p].n >= 4 && gp[p].again === 0 && gp[p].ge / gp[p].n >= 0.75)
+    .sort((a, b) => gp[b].n - gp[a].n)
+    .slice(0, 2)
+    .forEach(p => good.push(p + ' is solid — you grade it Good or Easy every time.'));
+  // Most-lapsed individual items (top 3 by Again count, at least 2 lapses)
+  const lapses = {};
+  log.forEach(e => { if(e.grade === 'again'){ const k = e.deck + '|' + e.id; const o = lapses[k] || (lapses[k] = { deck: e.deck, id: e.id, n: 0 }); o.n++; } });
+  Object.values(lapses)
+    .filter(x => x.n >= 2)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .forEach(x => {
+      const name = x.deck === 'grammar' ? x.id
+        : x.deck === 'kanji' ? 'Kanji 「' + x.id + '」'
+        : 'The word 「' + String(x.id).split('|')[0] + '」';
+      work.push(name + ' keeps slipping — it’s come back ' + x.n + ' times. A little extra look today will help it stick.');
+    });
+  // Decks with a high Again-rate this week
+  DECKS.forEach(([d, label]) => {
+    const s = stats[d];
+    if(s.total >= 5 && s.again / s.total >= 0.30)
+      work.push(label + ' reviews are tough right now — ' + Math.round(s.again / s.total * 100) + '% came back as ‘Again’ this week. Short daily sessions help more than long ones.');
+  });
+  // Decks not touched in 3+ days
+  const created = (loadAccounts()[USER] || {}).created || now;
+  DECKS.forEach(([d, label]) => {
+    let last = 0;
+    log.forEach(e => { if(e.deck === d && e.ts > last) last = e.ts; });
+    if(!last){
+      if(now - created >= 3 * DAY_MS) work.push('You haven’t opened ' + label + ' yet — it’s waiting whenever you’re ready.');
+    } else if(now - last >= 3 * DAY_MS){
+      work.push('You haven’t touched ' + label + ' in ' + Math.floor((now - last) / DAY_MS) + ' days — a short session keeps it fresh.');
+    }
+  });
+  // Heavy load tomorrow (>60 due)
+  const endToday = new Date(); endToday.setHours(0,0,0,0); endToday.setDate(endToday.getDate() + 1);
+  const endTomorrow = endToday.getTime() + DAY_MS;
+  let dueTomorrow = 0;
+  ['irin-n3-progress', 'irin-n3-vocab-progress', 'irin-n3-grammar-progress'].forEach(lk => {
+    Object.values(readStore(lk)).forEach(s => { if(s && s.due > endToday.getTime() && s.due <= endTomorrow) dueTomorrow++; });
+  });
+  if(dueTomorrow > 60) work.push('Tomorrow is heavy: ' + dueTomorrow + ' cards are due. Doing a few extra today will make tomorrow lighter.');
+  if(!good.length) good.push('Keep reviewing — your strengths will appear here as you study.');
+  if(!work.length) work.push('Nothing worrying right now — nice and steady. 🌸');
+  goodEl.innerHTML = good.slice(0, 3).map(t => '<li>' + escHtml(t) + '</li>').join('');
+  workEl.innerHTML = work.slice(0, 3).map(t => '<li>' + escHtml(t) + '</li>').join('');
+}
+renderFeedback();
+document.querySelector('[data-tab="cards"]').addEventListener('click', renderFeedback);
+})();
+</script>
+</body>
+</html>
