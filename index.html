@@ -997,7 +997,7 @@ function createDeck(cfg){
   cfg.els.shuffle.addEventListener('click', () => { queue = shuffleArr(queue); pos = 0; flipped = false; render(); });
   cfg.els.reviewbar.querySelectorAll('.rv-btn').forEach(b => b.addEventListener('click', () => grade(b.dataset.grade)));
   cfg.els.ahead.addEventListener('click', () => buildSession(true));
-  return { rebuild: () => buildSession(false) };
+  return { rebuild: () => buildSession(false), covered: () => new Set(Object.keys(state)), keyOf: cfg.keyOf };
 }
 
 /* ---------- Tabs ---------- */
@@ -1006,6 +1006,9 @@ document.querySelectorAll('.tab').forEach(t=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
     document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
     $('sec-'+t.dataset.tab).classList.add('active');
+    if(t.dataset.tab==='kanji-quiz' && typeof startKanjiQuiz==='function') startKanjiQuiz();
+    if(t.dataset.tab==='vocab-quiz' && typeof startVocabQuiz==='function') startVocabQuiz();
+    if(t.dataset.tab==='grammar-quiz' && typeof startGrammarQuiz==='function') startGrammarQuiz();
   });
 });
 
@@ -1238,10 +1241,17 @@ document.querySelectorAll('#seg-mode button').forEach(b=>{
   });
 });
 let kq = null;
-function buildKanjiQuestion(){
+/* Quiz questions come only from cards already covered in the decks. */
+const coveredItems = (deck, items) => { const s = deck.covered(); return items.filter(it => s.has(deck.keyOf(it))); };
+const quizEmpty = (p, msg) => {
+  $(p+'-body').classList.add('hidden');
+  $(p+'-final').classList.remove('hidden');
+  $(p+'-final-text').textContent = 'Nothing to quiz yet';
+  $(p+'-final-sub').textContent = msg;
+};
+function buildKanjiQuestion(k){
   let p = kanjiPool();
-  if(quizMode==='onyomi') p = p.filter(k => k.on.length);
-  const k = p[Math.floor(Math.random()*p.length)];
+  if(quizMode==='onyomi') p = p.filter(x => x.on.length);
   const answer = quizMode==='meaning' ? (bnFirst(k.bn) || k.meanings[0]) : k.on[0];
   const seen = new Set([answer]);
   const distractors = [];
@@ -1256,8 +1266,11 @@ function buildKanjiQuestion(){
 }
 function startKanjiQuiz(){
   kq = { idx:0, score:0, answered:false, questions:[] };
-  const n = Math.min(10, kanjiPool().length);
-  for(let i=0;i<n;i++) kq.questions.push(buildKanjiQuestion());
+  const coveredAll = coveredItems(kanjiDeck, kanjiPool());
+  const covered = shuffleArr(quizMode==='onyomi' ? coveredAll.filter(k => k.on.length) : coveredAll);
+  if(!covered.length){ quizEmpty('kq', 'Questions come only from kanji you have already covered in Kanji Cards. Study some cards first \u2014 they will appear here automatically.'); return; }
+  const n = Math.min(10, covered.length);
+  for(let i=0;i<n;i++) kq.questions.push(buildKanjiQuestion(covered[i]));
   $('kq-final').classList.add('hidden');
   $('kq-body').classList.remove('hidden');
   renderKanjiQuestion();
@@ -1315,9 +1328,8 @@ startKanjiQuiz();
 
 /* ---------- Vocab Quiz ---------- */
 let vq = null;
-function buildVocabQuestion(){
+function buildVocabQuestion(v){
   const p = vocabPool();
-  const v = p[Math.floor(Math.random()*p.length)];
   const answer = bnFirst(v.bn) || v.meanings[0];
   const seen = new Set([answer]);
   const distractors = [];
@@ -1331,8 +1343,10 @@ function buildVocabQuestion(){
 }
 function startVocabQuiz(){
   vq = { idx:0, score:0, answered:false, questions:[] };
-  const n = Math.min(10, vocabPool().length);
-  for(let i=0;i<n;i++) vq.questions.push(buildVocabQuestion());
+  const covered = shuffleArr(coveredItems(vocabDeck, vocabPool()));
+  if(!covered.length){ quizEmpty('vq', 'Questions come only from words you have already covered in Vocab Cards. Study some cards first \u2014 they will appear here automatically.'); return; }
+  const n = Math.min(10, covered.length);
+  for(let i=0;i<n;i++) vq.questions.push(buildVocabQuestion(covered[i]));
   $('vq-final').classList.add('hidden');
   $('vq-body').classList.remove('hidden');
   renderVocabQuestion();
@@ -1411,7 +1425,8 @@ let gqMode = 'mc';
 let gq = null;
 function buildGrammarQuestions(){
   const usable = [];
-  QUIZ_GRAMMAR.forEach(g => g.examples.forEach(e => { if(e.jp.includes(g.key)) usable.push({g, e}); }));
+  const coveredPts = grammarDeck.covered();
+  QUIZ_GRAMMAR.filter(g => coveredPts.has(g.point)).forEach(g => g.examples.forEach(e => { if(e.jp.includes(g.key)) usable.push({g, e}); }));
   const picked = sample(usable, Math.min(10, usable.length));
   return picked.map(({g, e})=>{
     const others = sample(QUIZ_GRAMMAR.filter(x=>x.point!==g.point), 3).map(x=>x.point);
@@ -1424,7 +1439,9 @@ function buildGrammarQuestions(){
   });
 }
 function startGrammarQuiz(){
-  gq = { idx:0, score:0, answered:false, questions: buildGrammarQuestions() };
+  const qs = buildGrammarQuestions();
+  if(!qs.length){ gq = { idx:0, score:0, answered:false, questions:[] }; quizEmpty('gq', 'Questions come only from grammar points you have already covered in Grammar Cards. Study some cards first \u2014 they will appear here automatically.'); return; }
+  gq = { idx:0, score:0, answered:false, questions: qs };
   $('gq-final').classList.add('hidden');
   $('gq-body').classList.remove('hidden');
   renderGrammarQuestion();
