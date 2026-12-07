@@ -268,14 +268,14 @@
   <div class="login-card">
     <div class="login-emoji">🌸</div>
     <h2>Airin's N3 Study</h2>
-    <p class="login-sub">Your own decks, your own pace.<br>Create an account or sign in to keep your repetitions and growth safe on this device.</p>
+    <p class="login-sub">Your own decks, your own pace.<br>Create an account or sign in to keep your repetitions and growth safe in your account.</p>
     <input type="email" class="login-input" id="login-user" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false">
     <input type="password" class="login-input" id="login-pass" placeholder="Password" autocomplete="current-password">
     <div class="login-success" id="login-success"></div>
     <div class="login-error" id="login-error"></div>
     <div class="btnrow"><button class="btn primary" id="btn-signin">Sign in</button></div>
     <p class="login-sub">New here?<br><button class="login-link" id="link-to-signup">Create a new account →</button></p>
-    <p class="login-note">Accounts live only on this device — your progress is stored in this browser.</p>
+    <p class="login-note">Accounts are saved online — sign in on any device and your progress follows you.</p>
   </div>
 </div>
 <div id="signup-screen" class="hidden">
@@ -598,7 +598,7 @@
   </section>
 </main>
 <footer>
-  Progress saves on this device (in your browser). Ganbatte, Airin! 🌸<br>
+  Your progress saves to your account as you study. Ganbatte, Airin! 🌸<br>
   Kanji data: kanji-data (davidluzgouveia) · Vocab &amp; grammar data: OpenJLPT<br>
   Reading sentences: OpenJLPT / Tatoeba examples
 </footer>
@@ -607,8 +607,15 @@
 <script src="vocab-data.js"></script>
 <script src="grammar-data.js"></script>
 <script src="reading-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-(function(){
+/* Backend config (Supabase) — the project URL and anon key are filled in at
+   setup time. While the URL still holds the placeholder, the app runs in
+   local-only mode exactly as before, so this file is always safe to publish. */
+window.SB_CONFIG = { url: 'https://lbcaifwqqfhhslsazium.supabase.co', anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiY2FpZndxcWZoaHNsc2F6aXVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTU0MDgsImV4cCI6MjExMjE3MTQwOH0.nmspbh5gqZ0oLSjxW4diw33puZSmIXV7eR2MfKKCVw0', app: 'irin-n3' };
+</script>
+<script>
+(async function(){
 "use strict";
 const $ = id => document.getElementById(id);
 const shuffleArr = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -631,6 +638,35 @@ const store = (() => {
   };
 })();
 
+/* ================= Cloud accounts & sync (Supabase) =================
+   When a backend is configured, accounts live on the server: Airin can sign
+   in on any device and her progress follows her. Every namespaced value the
+   app saves locally is also written through to the app_state table, and at
+   sign-in the server copy is pulled into the local cache before the app
+   reads anything. With no backend configured, everything stays local. */
+const SB_ON = !!(window.supabase && window.SB_CONFIG && window.SB_CONFIG.url.indexOf('__') !== 0);
+const sb = SB_ON ? window.supabase.createClient(window.SB_CONFIG.url, window.SB_CONFIG.anon) : null;
+let sbUser = null;
+let ACCOUNT_CREATED = null;
+const _rawSet = store.set, _rawDel = store.del;
+const _syncTimers = {};
+function sbSync(key){
+  if(!sb || !sbUser) return;
+  if(key.indexOf('irin-n3-') !== 0) return;
+  if(key === 'irin-n3-accounts' || key === 'irin-n3-session') return;
+  clearTimeout(_syncTimers[key]);
+  _syncTimers[key] = setTimeout(() => {
+    const v = store.get(key);
+    if(v === null){
+      sb.from('app_state').delete().eq('app', window.SB_CONFIG.app).eq('key', key).then(() => {}, () => {});
+    } else {
+      sb.from('app_state').upsert({ user_id: sbUser.id, app: window.SB_CONFIG.app, key: key, value: v, updated_at: new Date().toISOString() }).then(() => {}, () => {});
+    }
+  }, 250);
+}
+store.set = (k, v) => { _rawSet(k, v); sbSync(k); };
+store.del = k => { _rawDel(k); sbSync(k); };
+
 /* ================= Local accounts & session (device-local, no server) =================
    Accounts: localStorage 'irin-n3-accounts' = { username: {hash, created} }
    Session:  localStorage 'irin-n3-session' = username
@@ -648,8 +684,26 @@ function loadAccounts(){
   catch(e){ return {}; }
 }
 function saveAccounts(a){ store.set(ACCOUNTS_KEY, JSON.stringify(a)); }
-let USER = store.get(SESSION_KEY) || null;
-if(USER && !loadAccounts()[USER]) USER = null; // stale session
+let USER = null;
+if(sb){
+  try {
+    const { data } = await sb.auth.getSession();
+    if(data && data.session && data.session.user){
+      sbUser = data.session.user;
+      USER = sbUser.email;
+      ACCOUNT_CREATED = Date.parse(sbUser.created_at) || null;
+      // Pull this account's server state into the local cache before the
+      // app reads anything, so progress follows the account, not the device.
+      const { data: rows } = await sb.from('app_state').select('key,value').eq('app', window.SB_CONFIG.app);
+      if(rows) rows.forEach(r => { if(typeof r.value === 'string') _rawSet(r.key, r.value); });
+    }
+  } catch(e){ /* backend unreachable — fall through to the sign-in screen */ }
+}
+if(!sb){
+  USER = store.get(SESSION_KEY) || null;
+  if(USER && !loadAccounts()[USER]) USER = null; // stale session
+  if(USER) ACCOUNT_CREATED = (loadAccounts()[USER] || {}).created || null;
+}
 function userKey(legacy){ return 'irin-n3-' + USER + '-' + legacy.replace(/^irin-n3-/, ''); }
 const LEGACY_KEYS = ['irin-n3-progress', 'irin-n3-vocab-progress', 'irin-n3-grammar-progress',
                      'irin-n3-newday', 'irin-n3-vocab-newday', 'irin-n3-grammar-newday'];
@@ -672,18 +726,30 @@ function wireLogin(){
   const showLogin = () => { $('signup-screen').classList.add('hidden'); $('login-screen').classList.remove('hidden'); };
   $('link-to-signup').addEventListener('click', () => { err(''); showSignup(); });
   $('link-to-login').addEventListener('click', () => { serr(''); showLogin(); });
-  $('btn-create').addEventListener('click', () => {
+  const friendlyErr = e => {
+    const m = (e && e.message) || '';
+    if(/already registered|already exists/i.test(m)) return 'An account with this email already exists — go back and sign in instead.';
+    return m || 'Something went wrong — please try again.';
+  };
+  $('btn-create').addEventListener('click', async () => {
     const u = sUser.value.trim().toLowerCase(), p = sPass.value, p2 = sPass2.value;
     if(!u || !p) return serr('Please enter your email and a password.');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)) return serr('That email address does not look right — please check it.');
-    if(p.length < 4) return serr('Password needs at least 4 characters.');
+    if(p.length < 6) return serr('Password needs at least 6 characters.');
     if(p !== p2) return serr('The two passwords do not match — please type them again.');
-    const accounts = loadAccounts();
-    if(accounts[u]) return serr('An account with this email already exists — go back and sign in instead.');
-    const first = Object.keys(accounts).length === 0;
-    accounts[u] = { hash: hashPw(u + ':' + p), created: Date.now() };
-    saveAccounts(accounts);
-    if(first) adoptLegacy(u);
+    if(sb){
+      serr('Creating your account…');
+      const { error } = await sb.auth.signUp({ email: u, password: p });
+      if(error) return serr(friendlyErr(error));
+      await sb.auth.signOut(); // back to sign-in, no auto sign-in (her chosen flow)
+    } else {
+      const accounts = loadAccounts();
+      if(accounts[u]) return serr('An account with this email already exists — go back and sign in instead.');
+      const first = Object.keys(accounts).length === 0;
+      accounts[u] = { hash: hashPw(u + ':' + p), created: Date.now() };
+      saveAccounts(accounts);
+      if(first) adoptLegacy(u);
+    }
     // Account made — back to the sign-in page to log in (no auto sign-in).
     sUser.value = ''; sPass.value = ''; sPass2.value = ''; serr('');
     userEl.value = u; passEl.value = '';
@@ -692,9 +758,16 @@ function wireLogin(){
     showLogin();
     passEl.focus();
   });
-  $('btn-signin').addEventListener('click', () => {
+  $('btn-signin').addEventListener('click', async () => {
     const u = userEl.value.trim().toLowerCase(), p = passEl.value;
     if(!u || !p) return err('Please enter your email and password.');
+    if(sb){
+      err('Signing you in…');
+      const { error } = await sb.auth.signInWithPassword({ email: u, password: p });
+      if(error) return err('Could not sign you in — check the email and password. If you are new, tap “Create a new account” first.');
+      location.reload();
+      return;
+    }
     const accounts = loadAccounts();
     if(!accounts[u]) return err("No account with this email yet — tap “Create a new account” first.");
     if(accounts[u].hash !== hashPw(u + ':' + p)) return err('Wrong password — please try again.');
@@ -718,7 +791,8 @@ if(!USER){
 }
 $('userbar').classList.remove('hidden');
 $('user-greet').textContent = 'Welcome back, ' + USER + ' 🌸';
-$('btn-logout').addEventListener('click', () => {
+$('btn-logout').addEventListener('click', async () => {
+  if(sb){ try { await sb.auth.signOut(); } catch(e){} }
   store.del(SESSION_KEY);
   location.reload();
 });
@@ -825,7 +899,7 @@ function createDeck(cfg){
       else if(s.due <= now) due++;
       if(s && s.s === 'review') known++;
     }
-    const newAvail = Math.min(fresh, Math.max(0, 10 - newCount()));
+    const newAvail = Math.min(fresh, Math.max(0, 20 - newCount()));
     return { due, fresh, newAvail, known, total: items.length };
   }
   function updateHeader(){
@@ -845,7 +919,7 @@ function createDeck(cfg){
       const due = items
         .filter(it => { const s = state[cfg.keyOf(it)]; return s && s.due <= now; })
         .sort((a,b) => state[cfg.keyOf(a)].due - state[cfg.keyOf(b)].due);
-      const allowance = Math.max(0, 10 - newCount());
+      const allowance = Math.max(0, 20 - newCount());
       const fresh = items.filter(it => !state[cfg.keyOf(it)]).slice(0, allowance);
       queue = due.concat(fresh);
     }
@@ -914,7 +988,7 @@ let levelSel = store.get('irin-n3-level') || 'both';
 if(!['N4','N3','both'].includes(levelSel)) levelSel = 'both';
 let vocabLevel = store.get('irin-n3-vocab-level') || 'both';
 if(!['N4','N3','both'].includes(vocabLevel)) vocabLevel = 'both';
-const kanjiPool = () => KANJI_N3.filter(k => levelSel==='both' || k.level===levelSel);
+const kanjiPool = () => KANJI.filter(k => levelSel==='both' || k.level===levelSel);
 const vocabPool = () => VOCAB.filter(v => vocabLevel==='both' || v.level===vocabLevel);
 
 /* ---------- Kanji deck ---------- */
@@ -1639,7 +1713,7 @@ function renderFeedback(){
       work.push(label + ' reviews are tough right now — ' + Math.round(s.again / s.total * 100) + '% came back as ‘Again’ this week. Short daily sessions help more than long ones.');
   });
   // Decks not touched in 3+ days
-  const created = (loadAccounts()[USER] || {}).created || now;
+  const created = ACCOUNT_CREATED || now;
   DECKS.forEach(([d, label]) => {
     let last = 0;
     log.forEach(e => { if(e.deck === d && e.ts > last) last = e.ts; });
